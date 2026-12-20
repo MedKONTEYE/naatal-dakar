@@ -30,7 +30,7 @@ const Modal = ({ open, title, subtitle, onClose, children, footer, size = 'md' }
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose?.();
       }}
@@ -39,27 +39,27 @@ const Modal = ({ open, title, subtitle, onClose, children, footer, size = 'md' }
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`w-full ${sizes[size] || sizes.md} bg-white rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[92vh] flex flex-col`}
+        className={`animate-scale-in flex max-h-[92vh] w-full ${sizes[size] || sizes.md} flex-col overflow-hidden rounded-t-[28px] border border-white/70 bg-white shadow-elevated sm:rounded-3xl`}
       >
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-gray-100">
-          <div>
-            <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-            {subtitle && <p className="text-sm text-gray-600 mt-0.5">{subtitle}</p>}
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
+          <div className="min-w-0">
+            <h2 className="font-display text-lg font-bold text-slate-900">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 -mr-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+            className="-mr-1 rounded-xl p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
             aria-label="Fermer"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="px-5 py-4 overflow-y-auto">{children}</div>
+        <div className="overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
 
         {footer && (
-          <div className="px-5 py-4 border-t border-gray-100 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
             {footer}
           </div>
         )}

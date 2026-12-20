@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Html5Qrcode } from 'html5-qrcode';
 import { QRCodeSVG } from 'qrcode.react';
@@ -10,7 +11,9 @@ import {
   CalendarDays,
   Camera,
   CameraOff,
+  CheckCircle2,
   ChevronDown,
+  Droplets,
   ExternalLink,
   Leaf,
   MapPin,
@@ -18,7 +21,9 @@ import {
   RefreshCw,
   Ruler,
   ScanLine,
+  Scissors,
   Search,
+  Trash2,
   TreePine,
   Upload,
   User
@@ -43,6 +48,37 @@ const treeIcon = new L.Icon({
 
 const SCANNER_ELEMENT_ID = 'qr-reader';
 const FILE_SCANNER_ELEMENT_ID = 'qr-file-reader';
+
+const INTERVENTION_OPTIONS = [
+  {
+    key: 'arroser',
+    label: 'Arrosage',
+    rewardKey: 'arroser_arbre',
+    icon: Droplets,
+    iconClass: 'bg-sky-50 text-sky-600'
+  },
+  {
+    key: 'entretien',
+    label: 'Entretien',
+    rewardKey: 'entretenir_arbre',
+    icon: Scissors,
+    iconClass: 'bg-emerald-50 text-emerald-600'
+  },
+  {
+    key: 'reboisement',
+    label: 'Reboisement',
+    rewardKey: 'reboisement',
+    icon: TreePine,
+    iconClass: 'bg-naatal-green-light text-naatal-green-dark'
+  },
+  {
+    key: 'nettoyage',
+    label: 'Nettoyage',
+    rewardKey: 'nettoyage_collectif',
+    icon: Trash2,
+    iconClass: 'bg-amber-50 text-amber-600'
+  }
+];
 
 const SCAN_CONFIG = {
   fps: 10,
@@ -151,6 +187,10 @@ const ScanArbre = () => {
   const [manualCode, setManualCode] = useState('');
   const [demoTrees, setDemoTrees] = useState([]);
   const [showDemo, setShowDemo] = useState(false);
+  const [rewards, setRewards] = useState(null);
+  const [declareBusy, setDeclareBusy] = useState(false);
+  const [declared, setDeclared] = useState(false);
+  const [declareFeedback, setDeclareFeedback] = useState(null);
 
   const scannerRef = useRef(null);
   const scanningRef = useRef(false);
@@ -162,7 +202,17 @@ const ScanArbre = () => {
       .get('/api/trees/arbres')
       .then((response) => setDemoTrees(response.data.arbres || []))
       .catch((err) => console.error(err));
+
+    axios
+      .get('/api/admin/eco/rewards')
+      .then((response) => setRewards(response.data?.data || null))
+      .catch(() => setRewards(null));
   }, []);
+
+  useEffect(() => {
+    setDeclared(false);
+    setDeclareFeedback(null);
+  }, [result?.id]);
 
   useEffect(() => {
     return () => {
@@ -316,6 +366,35 @@ const ScanArbre = () => {
   const selectDemoTree = async (code) => {
     await stopScanner();
     await lookupTree(code);
+  };
+
+  const handleDeclareIntervention = async (type) => {
+    if (!result || declareBusy || declared) return;
+    setDeclareBusy(true);
+    setDeclareFeedback(null);
+    try {
+      const response = await axios.post('/api/tree-interventions', {
+        arbre_id: result.id,
+        type_intervention: type,
+        coord_gps: result.localisation?.coordonnees || null
+      });
+      setDeclared(true);
+      setDeclareFeedback({
+        type: 'success',
+        text:
+          response.data?.message ||
+          'Intervention déclarée. Les points seront crédités après validation.'
+      });
+    } catch (err) {
+      setDeclareFeedback({
+        type: 'error',
+        text:
+          err.response?.data?.message ||
+          "Impossible de déclarer l'intervention. Réessayez plus tard."
+      });
+    } finally {
+      setDeclareBusy(false);
+    }
   };
 
   const etatBadge = result ? getEtatBadge(result.etat) : null;
@@ -549,6 +628,76 @@ const ScanArbre = () => {
               {result.notes && (
                 <p className="text-sm text-gray-600 border-l-4 border-naatal-green pl-3">{result.notes}</p>
               )}
+
+              {/* Déclaration d'une intervention Green Rewards */}
+              <div className="rounded-xl border border-naatal-green-light bg-naatal-cream p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      Déclarer une intervention
+                    </p>
+                    <p className="text-xs text-gray-600 mt-0.5">
+                      Les points sont crédités sur votre portefeuille après validation par un
+                      agent.
+                    </p>
+                  </div>
+                  <Leaf size={18} className="text-naatal-green shrink-0 mt-0.5" />
+                </div>
+
+                {declareFeedback && (
+                  <div
+                    className={`flex items-start gap-2 rounded-lg border p-2.5 text-xs ${
+                      declareFeedback.type === 'error'
+                        ? 'bg-red-50 border-red-200 text-red-700'
+                        : 'bg-green-50 border-green-200 text-green-700'
+                    }`}
+                  >
+                    {declareFeedback.type === 'error' ? (
+                      <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                    ) : (
+                      <CheckCircle2 size={15} className="mt-0.5 shrink-0" />
+                    )}
+                    <span>{declareFeedback.text}</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2">
+                  {INTERVENTION_OPTIONS.map((option) => {
+                    const Icon = option.icon;
+                    const points = rewards?.[option.rewardKey];
+                    return (
+                      <button
+                        key={option.key}
+                        type="button"
+                        disabled={declareBusy || declared}
+                        onClick={() => handleDeclareIntervention(option.key)}
+                        className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white p-2.5 text-left transition-colors hover:border-naatal-green disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <span className={`inline-flex p-1.5 rounded-lg shrink-0 ${option.iconClass}`}>
+                          <Icon size={16} />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-xs font-semibold text-gray-900">
+                            {option.label}
+                          </span>
+                          <span className="block text-[11px] text-gray-500">
+                            {points !== undefined ? `+${points} pts` : 'Barème en cours'}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {declared && (
+                  <Link
+                    to="/green-rewards"
+                    className="inline-flex items-center gap-2 px-3 py-2 bg-naatal-green text-white rounded-lg text-xs font-medium hover:bg-naatal-green-dark transition-colors"
+                  >
+                    Voir mes Green Rewards
+                  </Link>
+                )}
+              </div>
 
               <button
                 type="button"

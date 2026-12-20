@@ -2,6 +2,7 @@ const { getPool } = require('../config/db');
 const { rowToIntervention, rowToPlantation, rowToEquipe } = require('../utils/mappers');
 const { construireEvolution, getCampagne } = require('../utils/campagne');
 const { getProgramme, getObjectifs } = require('../utils/parametres');
+const { getEcoStats } = require('../utils/ecoStats');
 
 const getRealisations = (interventions, plantations) => {
   let arbres = 0;
@@ -30,7 +31,7 @@ const getRealisations = (interventions, plantations) => {
 const getDashboard = async (req, res, next) => {
   try {
     const pool = getPool();
-    const [interventionRows, plantationRows, objectifs, equipeRows, campagne, programme] = await Promise.all([
+    const [interventionRows, plantationRows, objectifs, equipeRows, campagne, programme, ecoStats] = await Promise.all([
       pool.query('SELECT * FROM interventions ORDER BY id ASC'),
       pool.query(`SELECT id, site, espece, arbres_plantes AS arbresPlantes,
                          arbres_survivants AS arbresSurvivants,
@@ -42,7 +43,8 @@ const getDashboard = async (req, res, next) => {
                          activites_attribuees AS activitesAttribuees, statut
                   FROM equipes`),
       getCampagne(pool),
-      getProgramme(pool)
+      getProgramme(pool),
+      getEcoStats(pool)
     ]);
 
     const interventions = interventionRows[0].map(rowToIntervention);
@@ -83,7 +85,8 @@ const getDashboard = async (req, res, next) => {
       evolution,
       sitesAEntretenir: plantations.filter((p) => p.entretien === 'a_faire').length,
       equipesMobilisees: equipes.filter((e) => e.statut === 'mobilisee').length,
-      totalEquipes: equipes.length
+      totalEquipes: equipes.length,
+    ...ecoStats
     });
   } catch (error) {
     next(error);

@@ -277,6 +277,16 @@ const ensureMigrations = async () => {
     }
   };
 
+  const ensureIndexOn = async (table, indexName, definition) => {
+    const [existing] = await pool.query(
+      `SHOW INDEX FROM \`${table}\` WHERE Key_name = ?`,
+      [indexName]
+    );
+    if (existing.length === 0) {
+      await pool.query(`ALTER TABLE \`${table}\` ADD ${definition}`);
+    }
+  };
+
   // Gestion complète des utilisateurs (téléphone, permissions supplémentaires).
   await ensureColumn('telephone', 'telephone VARCHAR(30) NULL AFTER email');
   await ensureColumn('permissions', 'permissions JSON NULL AFTER role');
@@ -346,6 +356,78 @@ const ensureMigrations = async () => {
       "UPDATE utilisateurs SET role = 'super_admin' WHERE role = 'administrateur' ORDER BY created_at ASC, email ASC LIMIT 1"
     );
   }
+
+  // -------------------------------------------------------------------------
+  // Module Naatal Green Rewards
+  // -------------------------------------------------------------------------
+  await ensureColumnOn(
+    'tree_interventions',
+    'motif_refus',
+    'motif_refus VARCHAR(255) NULL AFTER valide_par'
+  );
+
+  // Barème unique toujours présent (les valeurs par défaut viennent du schéma).
+  await pool.query('INSERT IGNORE INTO eco_rewards (id) VALUES (1)');
+
+  // Limites d'utilisation des points configurables depuis l'administration.
+  await ensureColumnOn(
+    'eco_rewards',
+    'plafond_points_transaction',
+    'plafond_points_transaction INT UNSIGNED NOT NULL DEFAULT 0 AFTER conversion_points_fcfa'
+  );
+  await ensureColumnOn(
+    'eco_rewards',
+    'pourcentage_max_reduction',
+    'pourcentage_max_reduction DECIMAL(5, 2) NOT NULL DEFAULT 100.00 AFTER plafond_points_transaction'
+  );
+
+  // Détail complet des paiements par QR code commerçant.
+  await ensureColumnOn(
+    'payments',
+    'montant_achat',
+    'montant_achat DECIMAL(15, 2) NULL AFTER montant_fcfa'
+  );
+  await ensureColumnOn(
+    'payments',
+    'reduction_fcfa',
+    'reduction_fcfa DECIMAL(15, 2) NULL AFTER montant_achat'
+  );
+  await ensureColumnOn(
+    'payments',
+    'reste_a_payer',
+    'reste_a_payer DECIMAL(15, 2) NULL AFTER reduction_fcfa'
+  );
+  await ensureColumnOn(
+    'payments',
+    'taux_conversion',
+    'taux_conversion DECIMAL(10, 2) NULL AFTER reste_a_payer'
+  );
+  await ensureColumnOn(
+    'payments',
+    'solde_apres',
+    'solde_apres INT UNSIGNED NULL AFTER taux_conversion'
+  );
+  await ensureColumnOn(
+    'payments',
+    'reference_paiement',
+    'reference_paiement VARCHAR(100) NULL AFTER solde_apres'
+  );
+  await ensureColumnOn(
+    'payments',
+    'payment_request_id',
+    'payment_request_id VARCHAR(50) NULL AFTER reference_paiement'
+  );
+  await ensureIndexOn(
+    'payments',
+    'uk_payments_reference',
+    'UNIQUE KEY uk_payments_reference (reference_paiement)'
+  );
+
+  // Chaque compte disposant d'un portefeuille écologique, même sans intervention.
+  await pool.query(
+    `INSERT IGNORE INTO eco_wallets (utilisateur_email, solde_points, total_gagne, total_depense)
+     SELECT email, 0, 0, 0 FROM utilisateurs`
+  );
 };
 
 const connectDB = async () => {

@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard';
 import Carte from './pages/Carte';
 import Interventions from './pages/Interventions';
 import Reverdissement from './pages/Reverdissement';
+import GreenRewards from './pages/GreenRewards';
 import Salubrite from './pages/Salubrite';
 import Mobilisation from './pages/Mobilisation';
 import Equipes from './pages/Equipes';
@@ -23,6 +24,13 @@ import { MessagingProvider } from './context/MessagingContext';
 // La page de scan embarque la bibliothèque de lecture de QR codes :
 // on la charge à la demande pour ne pas alourdir le bundle initial.
 const ScanArbre = lazy(() => import('./pages/ScanArbre'));
+const PayerAvecPoints = lazy(() => import('./pages/PayerAvecPoints'));
+
+const PageLoader = () => (
+  <div className="flex h-64 items-center justify-center">
+    <div className="h-12 w-12 animate-spin rounded-full border-4 border-naatal-green/20 border-t-naatal-green" />
+  </div>
+);
 
 // Les pages d'administration (utilisateurs, permissions) sont inaccessibles
 // aux comptes qui ne disposent pas de la permission requise.
@@ -86,16 +94,19 @@ function AppRoutes() {
                   <Route path="/carte" element={<Carte />} />
                   <Route path="/interventions" element={<Interventions />} />
                   <Route path="/reverdissement" element={<Reverdissement />} />
+                  <Route path="/green-rewards" element={<GreenRewards />} />
+                  <Route
+                    path="/payer-points"
+                    element={
+                      <Suspense fallback={<PageLoader />}>
+                        <PayerAvecPoints />
+                      </Suspense>
+                    }
+                  />
                   <Route
                     path="/scan-arbre"
                     element={
-                      <Suspense
-                        fallback={
-                          <div className="flex items-center justify-center h-64">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-naatal-green"></div>
-                          </div>
-                        }
-                      >
+                      <Suspense fallback={<PageLoader />}>
                         <ScanArbre />
                       </Suspense>
                     }

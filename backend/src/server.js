@@ -26,6 +26,13 @@ const campagneRoutes = require('./routes/campagne');
 const parametresRoutes = require('./routes/parametres');
 const usersRoutes = require('./routes/users');
 const messagesRoutes = require('./routes/messages');
+const treeInterventionsRoutes = require('./routes/treeInterventions');
+const ecoWalletsRoutes = require('./routes/ecoWallets');
+const partnersRoutes = require('./routes/partners');
+const paymentsRoutes = require('./routes/payments');
+const citizenBadgesRoutes = require('./routes/citizenBadges');
+const adminEcoRoutes = require('./routes/adminEco');
+const rankingRoutes = require('./routes/ranking');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -101,6 +108,13 @@ app.use('/api/campagne', campagneRoutes);
 app.use('/api/parametres', parametresRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/messages', messagesRoutes);
+app.use('/api/tree-interventions', treeInterventionsRoutes);
+app.use('/api/eco-wallets', ecoWalletsRoutes);
+app.use('/api/partners', partnersRoutes);
+app.use('/api/payments', paymentsRoutes);
+app.use('/api/citizen-badges', citizenBadgesRoutes);
+app.use('/api/admin/eco', adminEcoRoutes);
+app.use('/api/ranking', rankingRoutes);
 
 // 404 handler
 app.use((req, res) => {

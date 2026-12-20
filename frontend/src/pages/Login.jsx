@@ -10,7 +10,6 @@ import {
   Phone,
   Eye,
   EyeOff,
-  Leaf,
   TreePine,
   Trash2,
   Users,
@@ -18,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useProgramme } from '../context/ProgrammeContext';
+import logo from '../logo.png';
 
 const PILLARS = [
   { icon: TreePine, label: 'Reverdissement de Dakar' },
@@ -110,17 +110,21 @@ const Login = () => {
     }
   };
 
-  const inputClass = 'w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-naatal-green focus:border-naatal-green transition-colors';
-  const passwordInputClass = 'w-full pl-10 pr-11 py-2.5 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-naatal-green focus:border-naatal-green transition-colors';
+  const inputClass = 'w-full pl-10 pr-3 py-3 border border-slate-200 rounded-xl bg-white text-sm text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus:outline-none focus:ring-4 focus:ring-naatal-green/10 focus:border-naatal-green transition-all placeholder:text-slate-400';
+  const passwordInputClass = 'w-full pl-10 pr-11 py-3 border border-slate-200 rounded-xl bg-white text-sm text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus:outline-none focus:ring-4 focus:ring-naatal-green/10 focus:border-naatal-green transition-all placeholder:text-slate-400';
 
   const brandMark = (
     <div className="flex items-center gap-3">
-      <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
-        <Leaf size={24} className="text-white" />
-      </div>
+      <span className="inline-flex shrink-0 items-center justify-center rounded-2xl bg-white p-1 shadow-lg shadow-emerald-950/25 ring-1 ring-white/20">
+        <img
+          src={logo}
+          alt="Logo Naatal Dakar"
+          className="h-14 w-auto rounded-xl object-contain"
+        />
+      </span>
       <div>
-        <p className="text-lg font-bold tracking-wide leading-tight">{programmeName}</p>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-white/70">
+        <p className="font-display text-lg font-extrabold tracking-tight leading-tight">{programmeName}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-200/80">
           Ville de Dakar · DPDD
         </p>
       </div>
@@ -130,30 +134,31 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-naatal-cream lg:grid lg:grid-cols-[1.05fr_1fr]">
       {/* Panneau institutionnel */}
-      <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-naatal-green-dark text-white p-10 xl:p-14">
-        <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-naatal-green/30 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-emerald-400/10 blur-3xl" />
+      <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-gradient-to-br from-naatal-green-dark via-[#0B4234] to-[#071F19] text-white p-10 xl:p-14">
+        <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-emerald-400/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-20 h-[28rem] w-[28rem] rounded-full bg-teal-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgba(255,255,255,0.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:44px_44px]" />
 
         <div className="relative">{brandMark}</div>
 
         <div className="relative max-w-lg py-10">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-white/80">
-            <ShieldCheck size={14} />
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-50">
+            <ShieldCheck size={14} className="text-emerald-300" />
             Plateforme officielle
           </span>
 
-          <h1 className="mt-6 text-3xl xl:text-4xl font-bold leading-tight">
+          <h1 className="mt-6 font-display text-3xl font-extrabold leading-tight tracking-tight xl:text-4xl">
             Agir ensemble pour une ville plus verte et plus propre.
           </h1>
-          <p className="mt-4 text-sm xl:text-base text-white/70 leading-relaxed">
+          <p className="mt-4 text-sm leading-relaxed text-emerald-50/70 xl:text-base">
             {programme?.description
               || 'Suivi du reverdissement, de la salubrité et de la mobilisation citoyenne de la Ville de Dakar.'}
           </p>
 
           <ul className="mt-8 space-y-3">
             {PILLARS.map((pillar) => (
-              <li key={pillar.label} className="flex items-center gap-3 text-sm text-white/85">
-                <span className="w-9 h-9 rounded-lg bg-white/10 border border-white/10 flex items-center justify-center shrink-0">
+              <li key={pillar.label} className="flex items-center gap-3 text-sm text-emerald-50/85">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-emerald-200">
                   <pillar.icon size={18} />
                 </span>
                 {pillar.label}
@@ -162,8 +167,8 @@ const Login = () => {
           </ul>
         </div>
 
-        <div className="relative text-xs text-white/55">
-          <p className="font-medium text-white/75">
+        <div className="relative text-xs text-emerald-50/55">
+          <p className="font-medium text-emerald-50/80">
             {programme?.coordination || 'Direction de la Planification et du Développement Durable'}
           </p>
           <p className="mt-1">
@@ -177,44 +182,48 @@ const Login = () => {
         <div className="w-full max-w-md">
           <div className="lg:hidden mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-naatal-green text-white flex items-center justify-center">
-                <Leaf size={24} />
-              </div>
+              <span className="inline-flex shrink-0 items-center justify-center rounded-2xl bg-white p-1 shadow-glow ring-1 ring-slate-100">
+                <img
+                  src={logo}
+                  alt="Logo Naatal Dakar"
+                  className="h-12 w-auto rounded-xl object-contain"
+                />
+              </span>
               <div>
-                <p className="text-lg font-bold text-naatal-green-dark leading-tight">{programmeName}</p>
-                <p className="text-[11px] uppercase tracking-[0.16em] text-gray-500">
+                <p className="font-display text-lg font-extrabold text-naatal-green-dark leading-tight">{programmeName}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
                   Ville de Dakar · DPDD
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl card-shadow border border-gray-100 overflow-hidden">
-            <div className="px-6 pt-6">
+          <div className="premium-card overflow-hidden">
+            <div className="px-6 pt-7 sm:px-8">
               <div className="flex items-center gap-2 text-naatal-green">
-                <ShieldCheck size={20} />
-                <span className="text-xs font-semibold uppercase tracking-wider">
+                <ShieldCheck size={19} />
+                <span className="text-xs font-bold uppercase tracking-[0.16em]">
                   {isRegister ? 'Nouveau compte' : 'Espace sécurisé'}
                 </span>
               </div>
-              <h2 className="text-xl font-bold text-gray-900 mt-2">
+              <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900">
                 {isRegister ? 'Créer votre compte' : 'Connexion à votre espace'}
               </h2>
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="mt-1.5 text-sm text-slate-500">
                 {isRegister
                   ? 'Renseignez vos informations pour rejoindre la plateforme.'
                   : 'Identifiez-vous pour accéder aux tableaux de bord et aux données du programme.'}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-1 mx-6 mt-5 p-1 bg-naatal-cream rounded-lg">
+            <div className="mx-6 mt-5 grid grid-cols-2 gap-1 rounded-xl bg-slate-100/80 p-1 sm:mx-8">
               <button
                 type="button"
                 onClick={() => switchMode('login')}
-                className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
+                className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all ${
                   !isRegister
                     ? 'bg-white text-naatal-green-dark shadow-sm'
-                    : 'text-gray-500 hover:text-gray-700'
+                    : 'text-slate-500 hover:text-slate-700'
                 }`}
               >
                 <Lock size={16} />
@@ -223,10 +232,10 @@ const Login = () => {
               <button
                 type="button"
                 onClick={() => switchMode('register')}
-                className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
+                className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all ${
                   isRegister
                     ? 'bg-white text-naatal-green-dark shadow-sm'
-                    : 'text-gray-500 hover:text-gray-700'
+                    : 'text-slate-500 hover:text-slate-700'
                 }`}
               >
                 <UserPlus size={16} />
@@ -234,7 +243,7 @@ const Login = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4 p-6 sm:p-8">
               {notice && (
                 <div
                   role="status"
@@ -372,7 +381,7 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-naatal-green text-white rounded-lg font-medium hover:bg-naatal-green-dark transition-colors disabled:opacity-60"
+                className="btn-primary w-full py-3 text-base"
               >
                 {submitting
                   ? (isRegister ? 'Création du compte...' : 'Connexion...')

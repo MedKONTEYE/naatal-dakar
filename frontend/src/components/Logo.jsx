@@ -1,21 +1,45 @@
 import React from 'react';
-import { Leaf } from 'lucide-react';
+import logo from '../logo.png';
 
-const Logo = ({ size = 'default' }) => {
+const Logo = ({ size = 'default', variant = 'dark' }) => {
   const sizes = {
     small: 'h-8',
-    default: 'h-10',
-    large: 'h-12'
+    default: 'h-11',
+    large: 'h-14'
   };
-  
+
+  const isLight = variant === 'light';
+
   return (
-    <div className={`flex items-center gap-2 ${sizes[size]}`}>
-      <div className="relative">
-        <Leaf className="text-naatal-green" size={size === 'large' ? 32 : size === 'small' ? 24 : 28} />
-      </div>
+    <div className="flex items-center gap-3">
+      <span
+        className={`inline-flex shrink-0 items-center justify-center rounded-2xl bg-white p-1 ${
+          isLight
+            ? 'shadow-lg shadow-emerald-950/25 ring-1 ring-white/20'
+            : 'shadow-sm ring-1 ring-slate-100'
+        }`}
+      >
+        <img
+          src={logo}
+          alt="Logo Naatal Dakar"
+          className={`${sizes[size]} w-auto rounded-xl object-contain`}
+        />
+      </span>
       <div className="flex flex-col">
-        <span className="text-lg font-bold text-naatal-green-dark leading-tight">NAATAL</span>
-        <span className="text-sm font-semibold text-naatal-green leading-tight -mt-1">DAKAR</span>
+        <span
+          className={`font-display text-lg font-extrabold leading-tight tracking-tight ${
+            isLight ? 'text-white' : 'text-naatal-green-dark'
+          }`}
+        >
+          NAATAL
+        </span>
+        <span
+          className={`text-[11px] font-bold uppercase leading-tight tracking-[0.2em] -mt-0.5 ${
+            isLight ? 'text-emerald-300' : 'text-naatal-green'
+          }`}
+        >
+          Dakar
+        </span>
       </div>
     </div>
   );

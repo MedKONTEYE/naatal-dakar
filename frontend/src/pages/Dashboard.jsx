@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { TreePine, Trash2, Users, UserCheck, TrendingUp } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { TreePine, Trash2, Users, UserCheck, TrendingUp, Sparkles, Gift } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import axios from 'axios';
 import { useCampaign } from '../context/CampaignContext';
@@ -94,7 +95,7 @@ const Dashboard = () => {
   ];
 
   const pieData = [
-    { name: 'Reverdissement', value: data?.parPilier?.reverdissement || 0, color: '#21865B' },
+    { name: 'Reverdissement', value: data?.parPilier?.reverdissement || 0, color: '#0E8A5F' },
     { name: 'Salubrité', value: data?.parPilier?.salubrite || 0, color: '#3B82F6' },
     { name: 'Mobilisation', value: data?.parPilier?.mobilisation || 0, color: '#8B5CF6' }
   ];
@@ -130,61 +131,84 @@ const Dashboard = () => {
   return (
     <div className="space-y-6">
       {/* Welcome Section */}
-      <div className="bg-gradient-to-r from-naatal-green-dark to-naatal-green rounded-xl p-6 lg:p-8 text-white">
-        <h1 className="text-2xl lg:text-3xl font-bold mb-2">Ensemble, faisons grandir l'avenir de Dakar.</h1>
-        <p className="text-green-100 mb-4 max-w-2xl">
-          {descriptionProgramme}
-        </p>
-        <span className="inline-block px-3 py-1 bg-white bg-opacity-20 rounded-full text-sm">
-          {campagne?.libelle || 'Campagne — période à définir'}
-        </span>
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-green-100">
-          {campagne && (
-            <span className="px-2 py-0.5 rounded-full bg-white bg-opacity-20">{campagne.statutLabel}</span>
-          )}
-          <span>{etatCampagne}</span>
-        </div>
-        {campagne && (
-          <div className="mt-3 max-w-md">
-            <div className="w-full bg-white bg-opacity-25 rounded-full h-1.5">
-              <div
-                className="bg-white h-1.5 rounded-full transition-all duration-500"
-                style={{ width: `${campagne.progression}%` }}
-              ></div>
+      <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-naatal-green-dark via-[#0B4536] to-naatal-green p-6 text-white shadow-elevated lg:p-8">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-emerald-300/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 left-1/4 h-64 w-64 rounded-full bg-amber-300/10 blur-3xl" />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-50">
+              <Sparkles size={14} className="text-emerald-300" />
+              {campagne?.libelle || 'Campagne — période à définir'}
+            </span>
+            <h1 className="mt-4 font-display text-2xl font-extrabold leading-tight tracking-tight lg:text-4xl">
+              Ensemble, faisons grandir l'avenir de Dakar.
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-emerald-50/75 lg:text-base">
+              {descriptionProgramme}
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-emerald-100/75">
+              {campagne && (
+                <span className="rounded-full bg-white/10 px-2.5 py-1 font-medium text-white">
+                  {campagne.statutLabel}
+                </span>
+              )}
+              <span>{etatCampagne}</span>
             </div>
+            {campagne && (
+              <div className="mt-4 max-w-md">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
+                  <div
+                    className="h-2 rounded-full bg-gradient-to-r from-emerald-300 to-white transition-all duration-500"
+                    style={{ width: `${campagne.progression}%` }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
-        )}
-        <div className="mt-4 text-xs text-green-200">
+          <div className="flex flex-col gap-2.5 sm:flex-row lg:flex-col xl:flex-row">
+            <Link
+              to="/green-rewards"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              <Gift size={17} />
+              Green Rewards
+            </Link>
+          </div>
+        </div>
+        <div className="relative mt-5 border-t border-white/10 pt-3 text-[11px] text-emerald-100/60">
           Données synchronisées avec la base • Objectifs prévisionnels distincts des réalisations
         </div>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi, index) => {
           const percentage = kpi.objectif > 0 ? Math.min(Math.round((kpi.realise / kpi.objectif) * 100), 100) : 0;
           return (
-            <div key={index} className="bg-white rounded-xl p-5 card-shadow border border-gray-100">
-              <div className="flex items-center justify-between mb-3">
-                <div className={`p-2 rounded-lg ${kpi.bgColor}`}>
+            <div
+              key={index}
+              className="surface-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card"
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <div className={`rounded-xl p-2.5 ${kpi.bgColor}`}>
                   <kpi.icon className={kpi.color} size={22} />
                 </div>
-                <span className="text-xs px-2 py-1 bg-gray-100 rounded-full text-gray-600">
+                <span className="rounded-full bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-600 ring-1 ring-slate-100">
                   {percentage}%
                 </span>
               </div>
-              <h3 className="text-sm text-gray-600 mb-1">{kpi.title}</h3>
-              <p className="text-2xl font-bold text-gray-900 mb-1">
+              <h3 className="mb-1 text-sm text-slate-500">{kpi.title}</h3>
+              <p className="mb-1 font-display text-2xl font-extrabold text-slate-900">
                 {kpi.realise.toLocaleString('fr-FR')} {kpi.unite || ''}
               </p>
-              <p className="text-xs text-gray-500 mb-3">
+              <p className="mb-3 text-xs text-slate-500">
                 Objectif : {kpi.objectif.toLocaleString('fr-FR')} {kpi.unite || ''}
               </p>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div 
-                  className="bg-naatal-green h-2 rounded-full transition-all duration-500"
+              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-2 rounded-full bg-gradient-to-r from-naatal-green to-emerald-400 transition-all duration-500"
                   style={{ width: `${percentage}%` }}
-                ></div>
+                />
               </div>
             </div>
           );
@@ -192,23 +216,36 @@ const Dashboard = () => {
       </div>
 
       {/* Charts and Lists */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Evolution Chart */}
-        <div className="lg:col-span-2 bg-white rounded-xl p-5 card-shadow border border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <TrendingUp size={20} className="text-naatal-green" />
-            Évolution des réalisations ({campagne?.dureeJours || 30} jours)
-          </h2>
-          <p className="text-xs text-gray-500 mb-4">Projection calculée à partir des réalisations en base</p>
+        <div className="surface-card p-5 lg:col-span-2">
+          <div className="mb-4 flex items-center gap-2">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-naatal-green-light text-naatal-green-dark">
+              <TrendingUp size={18} />
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-bold text-slate-900">
+                Évolution des réalisations ({campagne?.dureeJours || 30} jours)
+              </h2>
+              <p className="text-xs text-slate-500">
+                Projection calculée à partir des réalisations en base
+              </p>
+            </div>
+          </div>
           <ResponsiveContainer width="100%" height={250}>
             <LineChart data={data?.evolution?.slice(-10)}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="jour" stroke="#666" fontSize={12} />
-              <YAxis stroke="#666" fontSize={12} />
-              <Tooltip 
-                contentStyle={{ backgroundColor: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px' }}
+              <CartesianGrid strokeDasharray="3 3" stroke="#eef2f0" />
+              <XAxis dataKey="jour" stroke="#64748b" fontSize={12} />
+              <YAxis stroke="#64748b" fontSize={12} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#fff',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '12px',
+                  boxShadow: '0 12px 30px -16px rgba(11,59,46,0.25)'
+                }}
               />
-              <Line type="monotone" dataKey="arbres" stroke="#21865B" strokeWidth={2} name="Arbres" />
+              <Line type="monotone" dataKey="arbres" stroke="#0E8A5F" strokeWidth={2.5} name="Arbres" />
               <Line type="monotone" dataKey="dechets" stroke="#3B82F6" strokeWidth={2} name="Déchets (t)" />
               <Line type="monotone" dataKey="citoyens" stroke="#8B5CF6" strokeWidth={2} name="Citoyens" />
             </LineChart>
@@ -216,9 +253,11 @@ const Dashboard = () => {
         </div>
 
         {/* Activities by Pillar */}
-        <div className="bg-white rounded-xl p-5 card-shadow border border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Répartition par pilier</h2>
-          <p className="text-xs text-gray-500 mb-4">Nombre d'interventions</p>
+        <div className="surface-card p-5">
+          <h2 className="font-display text-lg font-bold text-slate-900 mb-1">
+            Répartition par pilier
+          </h2>
+          <p className="mb-4 text-xs text-slate-500">Nombre d'interventions</p>
           <ResponsiveContainer width="100%" height={200}>
             <PieChart>
               <Pie
@@ -241,10 +280,10 @@ const Dashboard = () => {
             {pieData.map((item, index) => (
               <div key={index} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
-                  <span className="text-gray-700">{item.name}</span>
+                  <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                  <span className="text-slate-600">{item.name}</span>
                 </div>
-                <span className="font-medium text-gray-900">{item.value}</span>
+                <span className="font-semibold text-slate-900">{item.value}</span>
               </div>
             ))}
           </div>
@@ -252,28 +291,35 @@ const Dashboard = () => {
       </div>
 
       {/* Bottom Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Latest Interventions */}
-        <div className="lg:col-span-2 bg-white rounded-xl p-5 card-shadow border border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Dernières interventions</h2>
+        <div className="surface-card p-5 lg:col-span-2">
+          <h2 className="mb-4 font-display text-lg font-bold text-slate-900">
+            Dernières interventions
+          </h2>
           <div className="space-y-3">
             {data?.dernieresInterventions?.map((intervention) => (
-              <div key={intervention.id} className="flex items-start justify-between p-3 bg-gray-50 rounded-lg">
+              <div
+                key={intervention.id}
+                className="flex items-start justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 p-3.5 transition-colors hover:bg-white"
+              >
                 <div className="flex-1">
-                  <h3 className="font-medium text-gray-900 text-sm">{intervention.titre}</h3>
-                  <p className="text-xs text-gray-600 mt-1">{intervention.quartier} • {intervention.date}</p>
-                  <span className={`inline-block mt-2 px-2 py-0.5 rounded-full text-xs ${
-                    intervention.statut === 'terminee' ? 'bg-green-100 text-green-700' :
-                    intervention.statut === 'en_cours' ? 'bg-blue-100 text-blue-700' :
-                    intervention.statut === 'planifiee' ? 'bg-yellow-100 text-yellow-700' :
-                    'bg-gray-100 text-gray-700'
+                  <h3 className="text-sm font-semibold text-slate-900">{intervention.titre}</h3>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {intervention.quartier} • {intervention.date}
+                  </p>
+                  <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                    intervention.statut === 'terminee' ? 'bg-emerald-50 text-emerald-700' :
+                    intervention.statut === 'en_cours' ? 'bg-blue-50 text-blue-700' :
+                    intervention.statut === 'planifiee' ? 'bg-amber-50 text-amber-700' :
+                    'bg-slate-100 text-slate-600'
                   }`}>
                     {intervention.statut === 'terminee' ? 'Terminée' :
                      intervention.statut === 'en_cours' ? 'En cours' :
                      intervention.statut === 'planifiee' ? 'Planifiée' : 'Annulée'}
                   </span>
                 </div>
-                <span className={`px-2 py-1 rounded text-xs ${
+                <span className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
                   intervention.pilier === 'reverdissement' ? 'bg-naatal-green-light text-naatal-green-dark' :
                   intervention.pilier === 'salubrite' ? 'bg-blue-50 text-blue-700' :
                   'bg-purple-50 text-purple-700'
@@ -288,32 +334,38 @@ const Dashboard = () => {
 
         {/* Actions & Teams */}
         <div className="space-y-6">
-          <div className="bg-white rounded-xl p-5 card-shadow border border-gray-100">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Actions prioritaires</h2>
-            <div className="space-y-2">
-              <div className="p-3 bg-yellow-50 border-l-4 border-yellow-400 rounded">
-                <p className="text-sm font-medium text-yellow-800">
+          <div className="surface-card p-5">
+            <h2 className="mb-4 font-display text-lg font-bold text-slate-900">
+              Actions prioritaires
+            </h2>
+            <div className="space-y-2.5">
+              <div className="rounded-2xl border border-amber-100 bg-amber-50/70 p-3.5">
+                <p className="text-sm font-semibold text-amber-900">
                   {interventionsPlanifiees} intervention{interventionsPlanifiees > 1 ? 's' : ''} planifiée{interventionsPlanifiees > 1 ? 's' : ''}
                 </p>
-                <p className="text-xs text-yellow-700 mt-1">
+                <p className="mt-1 text-xs text-amber-700">
                   {interventionsPlanifiees > 0 ? 'À lancer selon le calendrier' : 'Aucune intervention en attente'}
                 </p>
               </div>
-              <div className="p-3 bg-blue-50 border-l-4 border-blue-400 rounded">
-                <p className="text-sm font-medium text-blue-800">Suivi entretien plantations</p>
-                <p className="text-xs text-blue-700 mt-1">
+              <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-3.5">
+                <p className="text-sm font-semibold text-blue-900">Suivi entretien plantations</p>
+                <p className="mt-1 text-xs text-blue-700">
                   {sitesAEntretenir} site{sitesAEntretenir > 1 ? 's' : ''} nécessite{sitesAEntretenir > 1 ? 'nt' : ''} attention
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-5 card-shadow border border-gray-100">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Équipes mobilisées</h2>
-            <div className="text-center">
-              <p className="text-3xl font-bold text-naatal-green">{data?.equipesMobilisees || 0}</p>
-              <p className="text-sm text-gray-600">sur {data?.totalEquipes || 0} équipes</p>
-              <p className="text-xs text-gray-500 mt-2">Données enregistrées en base</p>
+          <div className="surface-card p-5">
+            <h2 className="mb-4 font-display text-lg font-bold text-slate-900">
+              Équipes mobilisées
+            </h2>
+            <div className="rounded-2xl bg-gradient-to-br from-naatal-green-light/80 to-emerald-50 p-4 text-center">
+              <p className="font-display text-3xl font-extrabold text-naatal-green">
+                {data?.equipesMobilisees || 0}
+              </p>
+              <p className="text-sm text-slate-600">sur {data?.totalEquipes || 0} équipes</p>
+              <p className="mt-2 text-xs text-slate-500">Données enregistrées en base</p>
             </div>
           </div>
         </div>

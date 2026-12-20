@@ -148,6 +148,97 @@ const seedDatabase = async (pool) => {
     console.log(`👤 Compte administrateur créé : ${email}`);
   })) || inserted;
 
+  // ---------------------------------------------------------------------------
+  // Green Rewards : partenaires et défis de démonstration
+  // ---------------------------------------------------------------------------
+  inserted = (await seed('partners', () => Promise.all([
+    {
+      id: 'PART-001',
+      nom: 'Sunu Bus',
+      type: 'transport',
+      adresse: 'Gare routière de Petersen, Dakar'
+    },
+    {
+      id: 'PART-002',
+      nom: 'Boutique Teranga',
+      type: 'boutique',
+      adresse: 'Avenue Cheikh Anta Diop, Fann'
+    },
+    {
+      id: 'PART-003',
+      nom: 'Restaurant Le Baobab',
+      type: 'restaurant',
+      adresse: 'Route de la Corniche Ouest, Dakar'
+    },
+    {
+      id: 'PART-004',
+      nom: 'Marché Sandaga',
+      type: 'commerce',
+      adresse: 'Place du Marché Sandaga, Dakar'
+    },
+    {
+      id: 'PART-005',
+      nom: 'Atelier Vélo Dakar',
+      type: 'service',
+      adresse: 'Rue 10, Médina, Dakar'
+    }
+  ].map((partner) => pool.query(
+    `INSERT INTO partners (id, nom, type, adresse, actif)
+     VALUES (?, ?, ?, ?, 1)`,
+    [partner.id, partner.nom, partner.type, partner.adresse]
+  ))))) || inserted;
+
+  inserted = (await seed('eco_challenges', () => {
+    const today = new Date();
+    const dateDebut = today.toISOString().slice(0, 10);
+    const dateFin = new Date(today.getTime() + 365 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
+
+    const challenges = [
+      {
+        id: 'CHAL-001',
+        titre: 'Premier geste vert',
+        description: 'Réalisez votre première intervention validée pour un arbre de Dakar.',
+        type: 'individuel',
+        objectif: 1,
+        unite: 'interventions'
+      },
+      {
+        id: 'CHAL-002',
+        titre: 'Gardien des arbres',
+        description: 'Validez 5 interventions d’entretien sur les arbres de la ville.',
+        type: 'individuel',
+        objectif: 5,
+        unite: 'interventions'
+      },
+      {
+        id: 'CHAL-003',
+        titre: 'Mobilisation citoyenne',
+        description: 'Participez à l’élan collectif : 10 interventions validées sur le territoire.',
+        type: 'collectif',
+        objectif: 10,
+        unite: 'interventions'
+      }
+    ];
+
+    return Promise.all(challenges.map((challenge) => pool.query(
+      `INSERT INTO eco_challenges
+         (id, titre, description, type, objectif, unite, date_debut, date_fin, quartier, statut)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 'actif')`,
+      [
+        challenge.id,
+        challenge.titre,
+        challenge.description,
+        challenge.type,
+        challenge.objectif,
+        challenge.unite,
+        dateDebut,
+        dateFin
+      ]
+    )));
+  })) || inserted;
+
   return inserted;
 };
 

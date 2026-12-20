@@ -123,6 +123,12 @@ const register = async (req, res, next) => {
          VALUES (?, ?, ?, ?, 'utilisateur', 1, ?)`,
         [nom, email, telephone, hash, JSON.stringify([])]
       );
+      // Portefeuille Green Rewards prêt dès la création du compte.
+      await getPool().query(
+        `INSERT IGNORE INTO eco_wallets (utilisateur_email, solde_points, total_gagne, total_depense)
+         VALUES (?, 0, 0, 0)`,
+        [email]
+      );
     } catch (error) {
       if (error && error.code === 'ER_DUP_ENTRY') {
         return res.status(409).json({ success: false, message: 'Un compte existe déjà avec cet email' });

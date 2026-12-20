@@ -5,6 +5,7 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useCampaign } from '../context/CampaignContext';
 import { useProgramme } from '../context/ProgrammeContext';
+import GreenRewardsAdminPanel from '../components/GreenRewardsAdminPanel';
 import { roleLabel, ROLE_OPTIONS, ROLE_DESCRIPTIONS } from '../utils/roles';
 import {
   computeCampagnePreview,
@@ -212,14 +213,21 @@ const Parametres = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Paramètres et administration</h1>
-        <p className="text-gray-600 mt-1">Configuration du programme {programme?.nom || 'NAATAL DAKAR'}</p>
+        <p className="section-eyebrow">Administration</p>
+        <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          Paramètres et administration
+        </h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Configuration du programme {programme?.nom || 'NAATAL DAKAR'}
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="lg:col-span-2 bg-white rounded-xl p-5 card-shadow border border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <ShieldCheck size={20} className="text-naatal-green" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="surface-card p-5 lg:col-span-2">
+          <h2 className="mb-4 flex items-center gap-2 font-display text-lg font-bold text-slate-900">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-naatal-green-light text-naatal-green-dark">
+              <ShieldCheck size={18} />
+            </span>
             Compte administrateur
           </h2>
 
@@ -267,7 +275,7 @@ const Parametres = () => {
                     autoComplete="current-password"
                     value={passwordForm.currentPassword}
                     onChange={(event) => setPasswordForm({ ...passwordForm, currentPassword: event.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-naatal-green"
+                    className="input-field"
                   />
                 </div>
                 <div>
@@ -280,7 +288,7 @@ const Parametres = () => {
                     autoComplete="new-password"
                     value={passwordForm.newPassword}
                     onChange={(event) => setPasswordForm({ ...passwordForm, newPassword: event.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-naatal-green"
+                    className="input-field"
                   />
                   <p className="text-xs text-gray-500 mt-1">
                     8 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.
@@ -296,7 +304,7 @@ const Parametres = () => {
                     autoComplete="new-password"
                     value={passwordForm.confirmPassword}
                     onChange={(event) => setPasswordForm({ ...passwordForm, confirmPassword: event.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-naatal-green"
+                    className="input-field"
                   />
                 </div>
 
@@ -811,10 +819,12 @@ const Parametres = () => {
           )}
         </div>
 
+        {isAdmin && <GreenRewardsAdminPanel />}
+
         {isAdmin && (
-          <div className="lg:col-span-2 bg-white rounded-xl p-5 card-shadow border border-gray-100">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-              <h2 className="text-lg font-semibold text-gray-900">Rôles et permissions</h2>
+          <div className="surface-card p-5 lg:col-span-2">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="font-display text-lg font-bold text-slate-900">Rôles et permissions</h2>
               <Link
                 to="/utilisateurs"
                 className="inline-flex items-center justify-center gap-2 px-3 py-2 bg-naatal-green text-white rounded-lg text-sm font-medium hover:bg-naatal-green-dark"
