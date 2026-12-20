@@ -15,6 +15,9 @@ import Utilisateurs from './pages/Utilisateurs';
 import Login from './pages/Login';
 import MonCompte from './pages/MonCompte';
 import Messages from './pages/Messages';
+import Plantes from './pages/Plantes';
+import NouvellePlante from './pages/NouvellePlante';
+import PlanteDetail from './pages/PlanteDetail';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CampaignProvider } from './context/CampaignContext';
 import { DataSyncProvider } from './context/DataSyncContext';
@@ -76,6 +79,8 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      {/* Fiche publique accessible directement en scannant le QR code d'une plante. */}
+      <Route path="/p/:id" element={<PlanteDetail publicMode />} />
       <Route
         path="/*"
         element={
@@ -95,6 +100,9 @@ function AppRoutes() {
                   <Route path="/interventions" element={<Interventions />} />
                   <Route path="/reverdissement" element={<Reverdissement />} />
                   <Route path="/green-rewards" element={<GreenRewards />} />
+                  <Route path="/plantes" element={<Plantes />} />
+                  <Route path="/plantes/nouvelle" element={<NouvellePlante />} />
+                  <Route path="/plantes/:id" element={<PlanteDetail />} />
                   <Route
                     path="/payer-points"
                     element={

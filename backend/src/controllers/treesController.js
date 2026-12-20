@@ -3,8 +3,10 @@ const { rowToPlantation, rowToArbre, generateId } = require('../utils/mappers');
 const { getCampagne } = require('../utils/campagne');
 const { ValidationError, has, text, integer, dateOnly, oneOf } = require('../utils/validation');
 
-const ARBRE_COLUMNS = `id, code, espece, nom_scientifique AS nomScientifique, site, quartier, adresse, coord,
-  date_plantation AS datePlantation, hauteur, diametre_tronc AS diametreTronc, etat, entretien,
+const ARBRE_COLUMNS = `id, code, espece, nom_scientifique AS nomScientifique, famille_botanique AS familleBotanique,
+  categorie, description, photo_url AS photoUrl, site, quartier, adresse, coord,
+  date_plantation AS datePlantation, hauteur, diametre_tronc AS diametreTronc, etat,
+  statut_vie AS statutVie, statut_publication AS statutPublication, entretien,
   responsable, dernier_entretien AS dernierEntretien, notes`;
 
 const PLANTATION_COLUMNS = `id, site, espece, arbres_plantes AS arbresPlantes,
@@ -21,7 +23,8 @@ const normalizeTreeCode = (value) => {
   } catch (error) {
     // Contenu non encodé : on garde la valeur brute.
   }
-  const match = raw.match(/ARB-[A-Za-z0-9-]+/i);
+  const ntdMatch = raw.match(/NTD-[A-Za-z0-9-]+/i);
+  const match = ntdMatch || raw.match(/ARB-[A-Za-z0-9-]+/i);
   return (match ? match[0] : raw).toUpperCase().slice(0, 255);
 };
 
@@ -52,16 +55,35 @@ const getArbres = async (req, res, next) => {
 
 const getArbreByCode = async (req, res, next) => {
   try {
-    const code = normalizeTreeCode(req.params.code);
-    if (!code) {
+    const scannedCode = normalizeTreeCode(req.params.code);
+    if (!scannedCode) {
       return res.status(400).json({ success: false, message: 'Code QR manquant' });
     }
 
+    // Un QR code régénéré possède un identifiant suffixé : on le résout vers
+    // la fiche permanente. Un QR désactivé ne doit plus être accepté.
+    const [qrRows] = await getPool().query(
+      'SELECT plant_id, actif FROM plant_qrcodes WHERE identifiant = ? LIMIT 1',
+      [scannedCode]
+    );
+    if (qrRows.length > 0 && !Number(qrRows[0].actif)) {
+      return res.status(410).json({
+        success: false,
+        message: 'Ce QR code a été désactivé. Utilisez le QR code actuel de la plante.'
+      });
+    }
+    const code = qrRows.length > 0 ? qrRows[0].plant_id : scannedCode;
+
     // Recherche ciblée : évite de charger toute la table pour un simple scan.
+    // Une fiche non publiée reste visible par son propriétaire et les admins.
+    const isAdmin = ['super_admin', 'administrateur', 'gestionnaire'].includes(req.user?.role);
     const [rows] = await getPool().query(
       `SELECT ${ARBRE_COLUMNS} FROM arbres
-       WHERE id = ? OR code = ? OR code LIKE ? LIMIT 20`,
-      [code, code, `%${code}%`]
+       WHERE (id = ? OR code = ? OR code LIKE ?)
+         AND (statut_publication = 'publie' OR cree_par = ? OR ? = 1)
+         AND statut_vie <> 'supprime'
+       LIMIT 20`,
+      [code, code, `%${code}%`, req.user?.email || '', isAdmin ? 1 : 0]
     );
 
     const arbre = rows

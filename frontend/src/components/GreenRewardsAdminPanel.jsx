@@ -55,6 +55,11 @@ const GreenRewardsAdminPanel = () => {
     entretenir_arbre: '15',
     reboisement: '30',
     nettoyage_collectif: '20',
+    plantation_arbre: '40',
+    compost_sol: '20',
+    protection_arbre: '15',
+    signalement_alerte: '5',
+    autre_action: '10',
     conversion_points_fcfa: '1',
     plafond_points_transaction: '0',
     pourcentage_max_reduction: '100'
@@ -107,6 +112,11 @@ const GreenRewardsAdminPanel = () => {
             entretenir_arbre: String(data.entretenir_arbre ?? 15),
             reboisement: String(data.reboisement ?? 30),
             nettoyage_collectif: String(data.nettoyage_collectif ?? 20),
+            plantation_arbre: String(data.plantation_arbre ?? 40),
+            compost_sol: String(data.compost_sol ?? 20),
+            protection_arbre: String(data.protection_arbre ?? 15),
+            signalement_alerte: String(data.signalement_alerte ?? 5),
+            autre_action: String(data.autre_action ?? 10),
             conversion_points_fcfa: String(data.conversion_points_fcfa ?? 1),
             plafond_points_transaction: String(data.plafond_points_transaction ?? 0),
             pourcentage_max_reduction: String(data.pourcentage_max_reduction ?? 100)
@@ -151,6 +161,11 @@ const GreenRewardsAdminPanel = () => {
       entretenir_arbre: Number(form.entretenir_arbre),
       reboisement: Number(form.reboisement),
       nettoyage_collectif: Number(form.nettoyage_collectif),
+      plantation_arbre: Number(form.plantation_arbre),
+      compost_sol: Number(form.compost_sol),
+      protection_arbre: Number(form.protection_arbre),
+      signalement_alerte: Number(form.signalement_alerte),
+      autre_action: Number(form.autre_action),
       conversion_points_fcfa: Number(form.conversion_points_fcfa),
       plafond_points_transaction: Number(form.plafond_points_transaction),
       pourcentage_max_reduction: Number(form.pourcentage_max_reduction)
@@ -184,6 +199,11 @@ const GreenRewardsAdminPanel = () => {
           entretenir_arbre: String(data.entretenir_arbre ?? ''),
           reboisement: String(data.reboisement ?? ''),
           nettoyage_collectif: String(data.nettoyage_collectif ?? ''),
+          plantation_arbre: String(data.plantation_arbre ?? ''),
+          compost_sol: String(data.compost_sol ?? ''),
+          protection_arbre: String(data.protection_arbre ?? ''),
+          signalement_alerte: String(data.signalement_alerte ?? ''),
+          autre_action: String(data.autre_action ?? ''),
           conversion_points_fcfa: String(data.conversion_points_fcfa ?? ''),
           plafond_points_transaction: String(data.plafond_points_transaction ?? 0),
           pourcentage_max_reduction: String(data.pourcentage_max_reduction ?? 100)
@@ -305,7 +325,12 @@ const GreenRewardsAdminPanel = () => {
                 { key: 'arroser_arbre', label: 'Arrosage', suffix: 'pts' },
                 { key: 'entretenir_arbre', label: 'Entretien', suffix: 'pts' },
                 { key: 'reboisement', label: 'Reboisement', suffix: 'pts' },
-                { key: 'nettoyage_collectif', label: 'Nettoyage collectif', suffix: 'pts' }
+                { key: 'nettoyage_collectif', label: 'Nettoyage collectif', suffix: 'pts' },
+                { key: 'plantation_arbre', label: 'Plantation', suffix: 'pts' },
+                { key: 'compost_sol', label: 'Compost / sol', suffix: 'pts' },
+                { key: 'protection_arbre', label: 'Protection', suffix: 'pts' },
+                { key: 'signalement_alerte', label: 'Signalement', suffix: 'pts' },
+                { key: 'autre_action', label: 'Autre action', suffix: 'pts' }
               ].map((field) => (
                 <div key={field.key} className="rounded-2xl border border-slate-100 bg-slate-50/60 p-3.5">
                   <label htmlFor={`reward-${field.key}`} className="label-field">

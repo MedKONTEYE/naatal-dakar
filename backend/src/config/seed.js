@@ -64,9 +64,10 @@ const seedDatabase = async (pool) => {
 
   inserted = (await seed('arbres', () => Promise.all(arbres.map((item) => pool.query(
     `INSERT INTO arbres
-       (id, code, espece, nom_scientifique, site, quartier, adresse, coord, date_plantation,
-        hauteur, diametre_tronc, etat, entretien, responsable, dernier_entretien, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (id, code, espece, nom_scientifique, categorie, site, quartier, adresse, coord, date_plantation,
+        hauteur, diametre_tronc, etat, statut_vie, description, entretien, responsable,
+        dernier_entretien, notes, statut_publication, date_validation)
+     VALUES (?, ?, ?, ?, 'arbre', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'publie', NOW())`,
     [
       item.id,
       item.code || item.id,
@@ -80,6 +81,8 @@ const seedDatabase = async (pool) => {
       item.hauteur,
       item.diametreTronc,
       item.etat || '',
+      ['malade'].includes(String(item.etat || '').toLowerCase()) ? 'malade' : 'adulte',
+      item.notes || '',
       item.entretien || '',
       item.responsable || '',
       item.dernierEntretien,
@@ -237,6 +240,32 @@ const seedDatabase = async (pool) => {
         dateFin
       ]
     )));
+  })) || inserted;
+
+  // ---------------------------------------------------------------------------
+  // Catalogue botanique interne : espèces courantes de Dakar
+  // ---------------------------------------------------------------------------
+  inserted = (await seed('especes_botaniques', () => {
+    const species = [
+      ['ESP-001', 'Baobab africain', 'Adansonia digitata', 'Malvaceae', 'arbre', 'Arbre emblématique du Sénégal, résistant à la sécheresse.'],
+      ['ESP-002', 'Neem', 'Azadirachta indica', 'Meliaceae', 'arbre', 'Arbre à croissance rapide, très utilisé pour l’ombrage.'],
+      ['ESP-003', 'Manguier', 'Mangifera indica', 'Anacardiaceae', 'plante_fruitiere', 'Arbre fruitier tropical apprécié pour ses mangues.'],
+      ['ESP-004', 'Flamboyant', 'Delonix regia', 'Fabaceae', 'arbre', 'Arbre ornemental à fleurs rouges spectaculaires.'],
+      ['ESP-005', 'Bougainvillier', 'Bougainvillea glabra', 'Nyctaginaceae', 'plante_ornementale', 'Arbuste grimpant aux bractées colorées.'],
+      ['ESP-006', 'Moringa', 'Moringa oleifera', 'Moringaceae', 'plante_medicinale', 'Plante aux multiples vertus nutritionnelles et médicinales.'],
+      ['ESP-007', 'Citronnier', 'Citrus limon', 'Rutaceae', 'plante_fruitiere', 'Arbuste fruitier adapté aux jardins urbains.'],
+      ['ESP-008', 'Aloès vera', 'Aloe barbadensis miller', 'Asphodelaceae', 'plante_medicinale', 'Plante succulente utilisée pour ses propriétés apaisantes.'],
+      ['ESP-009', 'Tamarinier', 'Tamarindus indica', 'Fabaceae', 'arbre', 'Grand arbre d’ombrage produisant des fruits comestibles.'],
+      ['ESP-010', 'Hibiscus', 'Hibiscus rosa-sinensis', 'Malvaceae', 'plante_ornementale', 'Arbuste ornemental aux grandes fleurs colorées.']
+    ];
+    return Promise.all(species.map(([id, nomCommun, nomScientifique, famille, categorie, description]) =>
+      pool.query(
+        `INSERT INTO especes_botaniques
+           (id, nom_commun, nom_scientifique, famille_botanique, categorie, description, actif)
+         VALUES (?, ?, ?, ?, ?, ?, 1)`,
+        [id, nomCommun, nomScientifique, famille, categorie, description]
+      )
+    ));
   })) || inserted;
 
   return inserted;

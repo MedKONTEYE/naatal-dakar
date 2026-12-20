@@ -468,6 +468,13 @@ const GreenRewards = () => {
               <Leaf size={18} />
               Scanner un arbre
             </Link>
+            <Link
+              to="/plantes"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              <TreePine size={18} />
+              Inventaire végétal
+            </Link>
           </div>
         </div>
       </div>

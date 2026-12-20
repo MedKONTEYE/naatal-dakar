@@ -338,6 +338,11 @@ async function updateEcoRewards(req, res) {
     entretenir_arbre,
     reboisement,
     nettoyage_collectif,
+    plantation_arbre,
+    compost_sol,
+    protection_arbre,
+    signalement_alerte,
+    autre_action,
     conversion_points_fcfa,
     plafond_points_transaction,
     pourcentage_max_reduction
@@ -357,7 +362,12 @@ async function updateEcoRewards(req, res) {
       ['arroser_arbre', arroser_arbre],
       ['entretenir_arbre', entretenir_arbre],
       ['reboisement', reboisement],
-      ['nettoyage_collectif', nettoyage_collectif]
+      ['nettoyage_collectif', nettoyage_collectif],
+      ['plantation_arbre', plantation_arbre],
+      ['compost_sol', compost_sol],
+      ['protection_arbre', protection_arbre],
+      ['signalement_alerte', signalement_alerte],
+      ['autre_action', autre_action]
     ];
     for (const [field, value] of integerFields) {
       if (value !== undefined) {

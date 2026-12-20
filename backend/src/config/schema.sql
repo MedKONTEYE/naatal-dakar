@@ -42,11 +42,41 @@ CREATE TABLE IF NOT EXISTS plantations (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Catalogue botanique interne : les citoyens sélectionnent une espèce existante
+-- ou en proposent une nouvelle lors de l'enregistrement d'une plante.
+CREATE TABLE IF NOT EXISTS especes_botaniques (
+  id VARCHAR(50) NOT NULL PRIMARY KEY,
+  nom_commun VARCHAR(150) NOT NULL,
+  nom_scientifique VARCHAR(200) NULL,
+  famille_botanique VARCHAR(150) NULL,
+  categorie VARCHAR(50) NOT NULL DEFAULT 'arbre',
+  description TEXT NULL,
+  photo_url VARCHAR(500) NULL,
+  actif TINYINT(1) NOT NULL DEFAULT 1,
+  cree_par VARCHAR(190) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_especes_nom_commun (nom_commun),
+  INDEX idx_especes_categorie (categorie),
+  INDEX idx_especes_actif (actif)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Compteurs transactionnels pour les identifiants permanents NTD-ARB-000001 / NTD-PLT-000001.
+CREATE TABLE IF NOT EXISTS plant_sequences (
+  prefix VARCHAR(10) NOT NULL PRIMARY KEY,
+  last_value INT UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO plant_sequences (prefix, last_value) VALUES ('ARB', 0), ('PLT', 0);
+
 CREATE TABLE IF NOT EXISTS arbres (
   id VARCHAR(20) NOT NULL PRIMARY KEY,
   code VARCHAR(255) NOT NULL,
+  espece_id VARCHAR(50) NULL,
   espece VARCHAR(150) NOT NULL,
   nom_scientifique VARCHAR(200) NULL,
+  famille_botanique VARCHAR(150) NULL,
+  categorie VARCHAR(50) NOT NULL DEFAULT 'arbre',
   site VARCHAR(255) NULL,
   quartier VARCHAR(150) NULL,
   adresse VARCHAR(255) NULL,
@@ -55,14 +85,71 @@ CREATE TABLE IF NOT EXISTS arbres (
   hauteur DECIMAL(6, 2) NULL,
   diametre_tronc INT UNSIGNED NULL,
   etat VARCHAR(50) NULL,
+  statut_vie VARCHAR(30) NOT NULL DEFAULT 'jeune_pousse',
+  description TEXT NULL,
+  photo_url VARCHAR(500) NULL,
   entretien VARCHAR(50) NULL,
   responsable VARCHAR(150) NULL,
   dernier_entretien DATE NULL,
   notes TEXT NULL,
+  statut_publication VARCHAR(30) NOT NULL DEFAULT 'en_attente',
+  cree_par VARCHAR(190) NULL,
+  valide_par VARCHAR(190) NULL,
+  date_validation DATETIME NULL,
+  motif_refus VARCHAR(255) NULL,
+  qr_code_url VARCHAR(500) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uk_arbres_code (code),
-  INDEX idx_arbres_quartier (quartier)
+  INDEX idx_arbres_quartier (quartier),
+  INDEX idx_arbres_statut_publication (statut_publication),
+  INDEX idx_arbres_cree_par (cree_par),
+  INDEX idx_arbres_categorie (categorie),
+  INDEX idx_arbres_espece (espece_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- QR Code individuel et permanent de chaque plante.
+-- Un QR code n'est jamais réattribué : la désactivation conserve la ligne.
+CREATE TABLE IF NOT EXISTS plant_qrcodes (
+  id VARCHAR(50) NOT NULL PRIMARY KEY,
+  plant_id VARCHAR(20) NOT NULL,
+  identifiant VARCHAR(50) NOT NULL,
+  qr_url VARCHAR(500) NOT NULL,
+  actif TINYINT(1) NOT NULL DEFAULT 1,
+  desactive_le DATETIME NULL,
+  cree_par VARCHAR(190) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_plant_qrcodes_identifiant (identifiant),
+  INDEX idx_plant_qrcodes_plant (plant_id),
+  INDEX idx_plant_qrcodes_actif (plant_id, actif),
+  CONSTRAINT fk_plant_qrcodes_plant FOREIGN KEY (plant_id) REFERENCES arbres(id) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Photos successives de la plante (photo initiale, suivi, avant/après).
+CREATE TABLE IF NOT EXISTS plant_photos (
+  id VARCHAR(50) NOT NULL PRIMARY KEY,
+  plant_id VARCHAR(20) NOT NULL,
+  url VARCHAR(500) NOT NULL,
+  legende VARCHAR(255) NULL,
+  type VARCHAR(30) NOT NULL DEFAULT 'suivi',
+  uploaded_by VARCHAR(190) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_plant_photos_plant (plant_id),
+  CONSTRAINT fk_plant_photos_plant FOREIGN KEY (plant_id) REFERENCES arbres(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Historique des changements de statut d'une plante.
+CREATE TABLE IF NOT EXISTS plant_status_history (
+  id VARCHAR(50) NOT NULL PRIMARY KEY,
+  plant_id VARCHAR(20) NOT NULL,
+  ancien_statut VARCHAR(50) NULL,
+  nouveau_statut VARCHAR(50) NOT NULL,
+  motif VARCHAR(255) NULL,
+  modifie_par VARCHAR(190) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_plant_status_history_plant (plant_id),
+  CONSTRAINT fk_plant_status_history_plant FOREIGN KEY (plant_id) REFERENCES arbres(id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS equipes (
@@ -137,6 +224,17 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_utilisateurs_role (role),
   INDEX idx_utilisateurs_actif (actif)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Suivi citoyen d'une plante publique.
+CREATE TABLE IF NOT EXISTS plant_followers (
+  plant_id VARCHAR(20) NOT NULL,
+  utilisateur_email VARCHAR(190) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (plant_id, utilisateur_email),
+  INDEX idx_plant_followers_utilisateur (utilisateur_email),
+  CONSTRAINT fk_plant_followers_plant FOREIGN KEY (plant_id) REFERENCES arbres(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_plant_followers_utilisateur FOREIGN KEY (utilisateur_email) REFERENCES utilisateurs(email) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Adhésions des comptes utilisateurs aux équipes.
@@ -221,6 +319,13 @@ CREATE TABLE IF NOT EXISTS tree_interventions (
   heure_intervention TIME NOT NULL,
   coord_gps JSON NULL,
   photo_proof_url VARCHAR(500) NULL,
+  photo_avant_url VARCHAR(500) NULL,
+  photo_apres_url VARCHAR(500) NULL,
+  photo_hash CHAR(64) NULL,
+  description TEXT NULL,
+  source VARCHAR(20) NOT NULL DEFAULT 'qr',
+  distance_metres DECIMAL(10, 2) NULL,
+  verification_notes VARCHAR(255) NULL,
   statut VARCHAR(50) NOT NULL DEFAULT 'en_attente',
   date_validation DATE NULL,
   valide_par VARCHAR(190) NULL,
@@ -231,6 +336,7 @@ CREATE TABLE IF NOT EXISTS tree_interventions (
   INDEX idx_tree_interventions_arbre (arbre_id),
   INDEX idx_tree_interventions_statut (statut),
   INDEX idx_tree_interventions_date (date_intervention),
+  INDEX idx_tree_interventions_photo_hash (photo_hash),
   CONSTRAINT fk_tree_interventions_utilisateur FOREIGN KEY (utilisateur_email) REFERENCES utilisateurs(email) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_tree_interventions_arbre FOREIGN KEY (arbre_id) REFERENCES arbres(id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -269,6 +375,11 @@ CREATE TABLE IF NOT EXISTS eco_rewards (
   entretenir_arbre INT UNSIGNED NOT NULL DEFAULT 15,
   reboisement INT UNSIGNED NOT NULL DEFAULT 30,
   nettoyage_collectif INT UNSIGNED NOT NULL DEFAULT 20,
+  plantation_arbre INT UNSIGNED NOT NULL DEFAULT 40,
+  compost_sol INT UNSIGNED NOT NULL DEFAULT 20,
+  protection_arbre INT UNSIGNED NOT NULL DEFAULT 15,
+  signalement_alerte INT UNSIGNED NOT NULL DEFAULT 5,
+  autre_action INT UNSIGNED NOT NULL DEFAULT 10,
   conversion_points_fcfa DECIMAL(10, 2) NOT NULL DEFAULT 1.00,
   plafond_points_transaction INT UNSIGNED NOT NULL DEFAULT 0,
   pourcentage_max_reduction DECIMAL(5, 2) NOT NULL DEFAULT 100.00,

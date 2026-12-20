@@ -6,6 +6,11 @@ const REWARD_DEFAULTS = {
   entretenir_arbre: 15,
   reboisement: 30,
   nettoyage_collectif: 20,
+  plantation_arbre: 40,
+  compost_sol: 20,
+  protection_arbre: 15,
+  signalement_alerte: 5,
+  autre_action: 10,
   conversion_points_fcfa: 1,
   plafond_points_transaction: 0,
   pourcentage_max_reduction: 100
@@ -16,8 +21,35 @@ const INTERVENTION_TYPES = {
   arroser: { label: 'Arrosage', rewardKey: 'arroser_arbre' },
   entretien: { label: 'Entretien', rewardKey: 'entretenir_arbre' },
   reboisement: { label: 'Reboisement', rewardKey: 'reboisement' },
-  nettoyage: { label: 'Nettoyage collectif', rewardKey: 'nettoyage_collectif' }
+  nettoyage: { label: 'Nettoyage collectif', rewardKey: 'nettoyage_collectif' },
+  plantation: { label: 'Participation à la plantation', rewardKey: 'plantation_arbre' },
+  compost: { label: 'Compost / amélioration du sol', rewardKey: 'compost_sol' },
+  protection: { label: 'Protection de la plante', rewardKey: 'protection_arbre' },
+  signalement: { label: 'Signalement maladie / dégradation', rewardKey: 'signalement_alerte' },
+  autre: { label: 'Autre action écologique', rewardKey: 'autre_action' }
 };
+
+const PLANT_CATEGORIES = [
+  'arbre',
+  'arbuste',
+  'plante_ornementale',
+  'plante_fruitiere',
+  'plante_medicinale',
+  'autre'
+];
+
+const PLANT_LIFE_STATUSES = [
+  'jeune_pousse',
+  'en_croissance',
+  'adulte',
+  'malade',
+  'degrade',
+  'mort',
+  'deplace',
+  'supprime'
+];
+
+const PLANT_PUBLICATION_STATUSES = ['en_attente', 'publie', 'refuse', 'archive'];
 
 const INTERVENTION_STATUTS = ['en_attente', 'valide', 'refuse'];
 
@@ -51,6 +83,11 @@ const getRewardsConfig = async (db) => {
     entretenir_arbre: toNumber(row.entretenir_arbre, REWARD_DEFAULTS.entretenir_arbre),
     reboisement: toNumber(row.reboisement, REWARD_DEFAULTS.reboisement),
     nettoyage_collectif: toNumber(row.nettoyage_collectif, REWARD_DEFAULTS.nettoyage_collectif),
+    plantation_arbre: toNumber(row.plantation_arbre, REWARD_DEFAULTS.plantation_arbre),
+    compost_sol: toNumber(row.compost_sol, REWARD_DEFAULTS.compost_sol),
+    protection_arbre: toNumber(row.protection_arbre, REWARD_DEFAULTS.protection_arbre),
+    signalement_alerte: toNumber(row.signalement_alerte, REWARD_DEFAULTS.signalement_alerte),
+    autre_action: toNumber(row.autre_action, REWARD_DEFAULTS.autre_action),
     conversion_points_fcfa: toNumber(
       row.conversion_points_fcfa,
       REWARD_DEFAULTS.conversion_points_fcfa
@@ -237,6 +274,9 @@ module.exports = {
   REWARD_DEFAULTS,
   INTERVENTION_TYPES,
   INTERVENTION_STATUTS,
+  PLANT_CATEGORIES,
+  PLANT_LIFE_STATUSES,
+  PLANT_PUBLICATION_STATUSES,
   PARTNER_TYPES,
   CHALLENGE_TYPES,
   CHALLENGE_STATUTS,

@@ -574,6 +574,12 @@ const ScanArbre = () => {
                   </p>
                   <h3 className="text-xl font-bold text-gray-900">{result.espece}</h3>
                   <p className="text-sm italic text-gray-500">{result.nomScientifique}</p>
+                  <Link
+                    to={`/plantes/${result.id}`}
+                    className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-naatal-green hover:underline"
+                  >
+                    Ouvrir la fiche numérique complète <ExternalLink size={12} />
+                  </Link>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium shrink-0 ${etatBadge.className}`}>
                   {etatBadge.label}

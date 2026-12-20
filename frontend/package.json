@@ -17,6 +17,7 @@
     "@capacitor/core": "^8.6.2",
     "axios": "^1.6.2",
     "html5-qrcode": "^2.3.8",
+    "jspdf": "^3.0.4",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.294.0",
     "qrcode.react": "^4.2.0",

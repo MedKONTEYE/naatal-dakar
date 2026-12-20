@@ -380,6 +380,80 @@ const ensureMigrations = async () => {
     'pourcentage_max_reduction',
     'pourcentage_max_reduction DECIMAL(5, 2) NOT NULL DEFAULT 100.00 AFTER plafond_points_transaction'
   );
+  await ensureColumnOn(
+    'eco_rewards',
+    'plantation_arbre',
+    'plantation_arbre INT UNSIGNED NOT NULL DEFAULT 40 AFTER nettoyage_collectif'
+  );
+  await ensureColumnOn(
+    'eco_rewards',
+    'compost_sol',
+    'compost_sol INT UNSIGNED NOT NULL DEFAULT 20 AFTER plantation_arbre'
+  );
+  await ensureColumnOn(
+    'eco_rewards',
+    'protection_arbre',
+    'protection_arbre INT UNSIGNED NOT NULL DEFAULT 15 AFTER compost_sol'
+  );
+  await ensureColumnOn(
+    'eco_rewards',
+    'signalement_alerte',
+    'signalement_alerte INT UNSIGNED NOT NULL DEFAULT 5 AFTER protection_arbre'
+  );
+  await ensureColumnOn(
+    'eco_rewards',
+    'autre_action',
+    'autre_action INT UNSIGNED NOT NULL DEFAULT 10 AFTER signalement_alerte'
+  );
+
+  // -------------------------------------------------------------------------
+  // Inventaire végétal : fiches, QR codes et suivi citoyen
+  // -------------------------------------------------------------------------
+  await ensureColumnOn('arbres', 'espece_id', 'espece_id VARCHAR(50) NULL AFTER code');
+  await ensureColumnOn('arbres', 'famille_botanique', 'famille_botanique VARCHAR(150) NULL AFTER nom_scientifique');
+  await ensureColumnOn('arbres', 'categorie', "categorie VARCHAR(50) NOT NULL DEFAULT 'arbre' AFTER famille_botanique");
+  await ensureColumnOn('arbres', 'statut_vie', "statut_vie VARCHAR(30) NOT NULL DEFAULT 'jeune_pousse' AFTER etat");
+  await ensureColumnOn('arbres', 'description', 'description TEXT NULL AFTER statut_vie');
+  await ensureColumnOn('arbres', 'photo_url', 'photo_url VARCHAR(500) NULL AFTER description');
+  await ensureColumnOn('arbres', 'statut_publication', "statut_publication VARCHAR(30) NOT NULL DEFAULT 'en_attente' AFTER notes");
+  await ensureColumnOn('arbres', 'cree_par', 'cree_par VARCHAR(190) NULL AFTER statut_publication');
+  await ensureColumnOn('arbres', 'valide_par', 'valide_par VARCHAR(190) NULL AFTER cree_par');
+  await ensureColumnOn('arbres', 'date_validation', 'date_validation DATETIME NULL AFTER valide_par');
+  await ensureColumnOn('arbres', 'motif_refus', 'motif_refus VARCHAR(255) NULL AFTER date_validation');
+  await ensureColumnOn('arbres', 'qr_code_url', 'qr_code_url VARCHAR(500) NULL AFTER motif_refus');
+  await ensureIndexOn('arbres', 'idx_arbres_statut_publication', 'INDEX idx_arbres_statut_publication (statut_publication)');
+  await ensureIndexOn('arbres', 'idx_arbres_cree_par', 'INDEX idx_arbres_cree_par (cree_par)');
+  await ensureIndexOn('arbres', 'idx_arbres_categorie', 'INDEX idx_arbres_categorie (categorie)');
+  await ensureIndexOn('arbres', 'idx_arbres_espece', 'INDEX idx_arbres_espece (espece_id)');
+
+  await ensureColumnOn('tree_interventions', 'description', 'description TEXT NULL AFTER photo_proof_url');
+  await ensureColumnOn('tree_interventions', 'photo_avant_url', 'photo_avant_url VARCHAR(500) NULL AFTER photo_proof_url');
+  await ensureColumnOn('tree_interventions', 'photo_apres_url', 'photo_apres_url VARCHAR(500) NULL AFTER photo_avant_url');
+  await ensureColumnOn('tree_interventions', 'photo_hash', 'photo_hash CHAR(64) NULL AFTER photo_apres_url');
+  await ensureColumnOn('tree_interventions', 'source', "source VARCHAR(20) NOT NULL DEFAULT 'qr' AFTER description");
+  await ensureColumnOn('tree_interventions', 'distance_metres', 'distance_metres DECIMAL(10, 2) NULL AFTER source');
+  await ensureColumnOn('tree_interventions', 'verification_notes', 'verification_notes VARCHAR(255) NULL AFTER distance_metres');
+  await ensureIndexOn('tree_interventions', 'idx_tree_interventions_photo_hash', 'INDEX idx_tree_interventions_photo_hash (photo_hash)');
+
+  await pool.query(
+    `INSERT IGNORE INTO plant_sequences (prefix, last_value) VALUES ('ARB', 0), ('PLT', 0)`
+  );
+
+  // Les arbres historiques (créés avant l'inventaire citoyen) restent publiés.
+  await pool.query(
+    `UPDATE arbres
+        SET statut_publication = 'publie'
+      WHERE cree_par IS NULL AND statut_publication = 'en_attente'`
+  );
+  await pool.query(
+    `UPDATE arbres
+        SET statut_vie = CASE
+          WHEN etat = 'faible' THEN 'degrade'
+          WHEN etat = 'moyen' THEN 'malade'
+          ELSE 'adulte'
+        END
+      WHERE cree_par IS NULL AND statut_vie = 'jeune_pousse'`
+  );
 
   // Détail complet des paiements par QR code commerçant.
   await ensureColumnOn(
@@ -478,6 +552,24 @@ const connectDB = async () => {
     if (seeded) {
       console.log('🌱 Données de démonstration insérées dans MySQL.');
     }
+  }
+
+  // Garantit un QR code individuel pour chaque plante/arbre existant.
+  const { ensurePlantQr } = require('../utils/plantQr');
+  const [plantsWithoutQr] = await pool.query(
+    `SELECT a.id, a.code, a.cree_par
+       FROM arbres a
+       LEFT JOIN plant_qrcodes q ON q.plant_id = a.id
+      WHERE q.id IS NULL
+        AND a.statut_vie <> 'supprime'
+        AND a.statut_publication <> 'archive'`
+  );
+  for (const plant of plantsWithoutQr) {
+    await ensurePlantQr(pool, {
+      plantId: plant.id,
+      identifiant: plant.code || plant.id,
+      creePar: plant.cree_par || null
+    });
   }
 
   console.log(`✅ MySQL connecté: ${config.host}:${config.port}/${config.database}`);

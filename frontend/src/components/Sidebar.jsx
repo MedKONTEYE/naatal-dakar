@@ -50,6 +50,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       label: 'Green Rewards & terrain',
       items: [
         { path: '/green-rewards', icon: Gift, label: 'Green Rewards' },
+        { path: '/plantes', icon: TreePine, label: 'Plantes & arbres' },
         { path: '/scan-arbre', icon: QrCode, label: 'Scanner un arbre' },
         { path: '/salubrite', icon: Trash2, label: 'Salubrité' },
         { path: '/mobilisation', icon: Users, label: 'Mobilisation citoyenne' },
