@@ -290,6 +290,12 @@ const ensureMigrations = async () => {
   // Gestion complète des utilisateurs (téléphone, permissions supplémentaires).
   await ensureColumn('telephone', 'telephone VARCHAR(30) NULL AFTER email');
   await ensureColumn('permissions', 'permissions JSON NULL AFTER role');
+  await ensureColumn('derniere_activite', 'derniere_activite DATETIME NULL AFTER derniere_connexion');
+  await pool.query(
+    `UPDATE utilisateurs
+        SET derniere_activite = COALESCE(derniere_connexion, NOW())
+      WHERE derniere_activite IS NULL`
+  );
 
   // L'email devient la clé primaire unique des comptes utilisateurs.
   await migrateUsersToEmailPrimaryKey();

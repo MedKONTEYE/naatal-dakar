@@ -42,7 +42,14 @@ const withLocalisation = (arbre) => ({
 
 const getArbres = async (req, res, next) => {
   try {
-    const [rows] = await getPool().query(`SELECT ${ARBRE_COLUMNS} FROM arbres ORDER BY id ASC`);
+    const isStaff = ['super_admin', 'administrateur', 'gestionnaire', 'agent'].includes(req.user?.role);
+    const [rows] = await getPool().query(
+      `SELECT ${ARBRE_COLUMNS} FROM arbres
+        WHERE (statut_publication = 'publie' OR cree_par = ? OR ? = 1)
+          AND statut_vie <> 'supprime'
+        ORDER BY id ASC`,
+      [req.user?.email || '', isStaff ? 1 : 0]
+    );
     res.json({
       success: true,
       dataType: 'mysql',

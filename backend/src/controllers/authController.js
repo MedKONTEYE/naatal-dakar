@@ -76,7 +76,10 @@ const login = async (req, res, next) => {
       return res.status(401).json({ success: false, message: INVALID_CREDENTIALS });
     }
 
-    await getPool().query('UPDATE utilisateurs SET derniere_connexion = NOW() WHERE email = ?', [user.email]);
+    await getPool().query(
+      'UPDATE utilisateurs SET derniere_connexion = NOW(), derniere_activite = NOW() WHERE email = ?',
+      [user.email]
+    );
 
     const safeUser = mapUser({ ...user, derniereConnexion: new Date().toISOString() });
     return res.json({
@@ -186,7 +189,7 @@ const changePassword = async (req, res, next) => {
 
     const hash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
     await getPool().query(
-      'UPDATE utilisateurs SET mot_de_passe = ?, token_version = token_version + 1 WHERE email = ?',
+      'UPDATE utilisateurs SET mot_de_passe = ?, token_version = token_version + 1, derniere_activite = NOW() WHERE email = ?',
       [hash, req.user.email]
     );
 
@@ -232,7 +235,8 @@ const updateProfile = async (req, res, next) => {
 
     await pool.query(
       `UPDATE utilisateurs
-       SET nom = ?, email = ?, telephone = ?, token_version = token_version + ?
+       SET nom = ?, email = ?, telephone = ?, token_version = token_version + ?,
+           derniere_activite = NOW()
        WHERE email = ?`,
       [nom, email, telephone, emailChanged ? 1 : 0, req.user.email]
     );
@@ -276,6 +280,7 @@ const logout = async (req, res, next) => {
       'UPDATE utilisateurs SET token_version = token_version + 1 WHERE email = ?',
       [req.user.email]
     );
+    disconnectUser(req.user.email);
     res.setHeader('Cache-Control', 'no-store');
     res.json({ success: true, message: 'Déconnexion réussie' });
   } catch (error) {

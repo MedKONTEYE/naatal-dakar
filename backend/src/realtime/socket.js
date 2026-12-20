@@ -1,6 +1,7 @@
 const { Server } = require('socket.io');
 const { getPool } = require('../config/db');
 const { verifyToken } = require('../middleware/auth');
+const { SESSION_INACTIVITY_SECONDS } = require('../config/security');
 
 let ioInstance = null;
 
@@ -65,7 +66,12 @@ const authenticateSocket = async (socket, next) => {
     if (!email || email.length > 190) return next(new Error('unauthorized'));
 
     const [rows] = await getPool().query(
-      `SELECT email, nom, role, actif, token_version AS tokenVersion
+      `SELECT email, nom, role, actif, token_version AS tokenVersion,
+              TIMESTAMPDIFF(
+                SECOND,
+                COALESCE(derniere_activite, derniere_connexion, NOW()),
+                NOW()
+              ) AS inactiviteSecondes
        FROM utilisateurs WHERE email = ? LIMIT 1`,
       [email]
     );
@@ -74,12 +80,19 @@ const authenticateSocket = async (socket, next) => {
     if (Number(payload.ver) !== Number(rows[0].tokenVersion)) {
       return next(new Error('unauthorized'));
     }
+    if (
+      Number.isFinite(Number(rows[0].inactiviteSecondes)) &&
+      Number(rows[0].inactiviteSecondes) >= SESSION_INACTIVITY_SECONDS
+    ) {
+      return next(new Error('unauthorized'));
+    }
 
     socket.data.user = {
       email: rows[0].email,
       nom: rows[0].nom,
       role: rows[0].role
     };
+    socket.data.tokenVersion = Number(payload.ver);
     return next();
   } catch (error) {
     return next(new Error('unauthorized'));
@@ -93,7 +106,7 @@ const initSocket = (server, allowedOrigins = []) => {
     path: '/socket.io',
     cors: {
       origin: allowedOrigins.length > 0 ? allowedOrigins : false,
-      credentials: true
+      credentials: false
     },
     transports: ['websocket', 'polling'],
     pingInterval: 20000,
@@ -106,6 +119,35 @@ const initSocket = (server, allowedOrigins = []) => {
   io.on('connection', (socket) => {
     const email = normalizeEmail(socket.data.user.email);
     socket.join(userRoom(email));
+
+    // Une session temps réel ne doit pas survivre à une déconnexion pour
+    // inactivité ni à une révocation de jeton (rôle, statut, mot de passe...).
+    const securityCheck = setInterval(async () => {
+      try {
+        const [rows] = await getPool().query(
+          `SELECT actif, token_version AS tokenVersion,
+                  TIMESTAMPDIFF(
+                    SECOND,
+                    COALESCE(derniere_activite, derniere_connexion, NOW()),
+                    NOW()
+                  ) AS inactiviteSecondes
+             FROM utilisateurs WHERE email = ? LIMIT 1`,
+          [email]
+        );
+        const row = rows[0];
+        if (
+          !row ||
+          !row.actif ||
+          Number(row.tokenVersion) !== Number(socket.data.tokenVersion) ||
+          Number(row.inactiviteSecondes) >= SESSION_INACTIVITY_SECONDS
+        ) {
+          socket.disconnect(true);
+        }
+      } catch (error) {
+        // Une erreur transitoire de base ne doit pas couper toutes les sessions.
+      }
+    }, 60 * 1000);
+    if (typeof securityCheck.unref === 'function') securityCheck.unref();
 
     const previousCount = activeConnections.get(email) || 0;
     activeConnections.set(email, previousCount + 1);
@@ -126,6 +168,7 @@ const initSocket = (server, allowedOrigins = []) => {
       .catch(() => {});
 
     socket.on('disconnect', () => {
+      clearInterval(securityCheck);
       const remaining = (activeConnections.get(email) || 1) - 1;
       if (remaining > 0) {
         activeConnections.set(email, remaining);

@@ -184,8 +184,8 @@ const password = (value, { field = 'Mot de passe', required = true } = {}) => {
     return '';
   }
   const bytes = Buffer.byteLength(value, 'utf8');
-  if (bytes < 8) {
-    throw new ValidationError(`${field} doit contenir au moins 8 caractères`);
+  if (bytes < 12) {
+    throw new ValidationError(`${field} doit contenir au moins 12 caractères`);
   }
   if (bytes > 72) {
     throw new ValidationError(`${field} ne doit pas dépasser 72 octets`);

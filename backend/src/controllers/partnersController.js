@@ -68,7 +68,7 @@ async function getPartnerById(req, res) {
 
   try {
     const [partners] = await connection.query(
-      'SELECT * FROM partners WHERE id = ? LIMIT 1',
+      `SELECT ${PARTNER_PUBLIC_COLUMNS} FROM partners WHERE id = ? LIMIT 1`,
       [id]
     );
 
@@ -94,6 +94,9 @@ async function createPartner(req, res) {
   const { nom, type, adresse, coord_gps } = req.body || {};
 
   try {
+    if (!['super_admin', 'administrateur'].includes(user?.role)) {
+      throw new GreenRewardsError('Droits insuffisants', 403);
+    }
     const safeNom = validatePartnerName(nom);
     const safeType = validatePartnerType(type);
     const safeAdresse = validateAddress(adresse);
@@ -269,6 +272,9 @@ async function getPartnerQRCodes(req, res) {
   const { id } = req.params;
 
   try {
+    if (!['super_admin', 'administrateur'].includes(req.user.role)) {
+      return res.status(403).json({ success: false, message: 'Droits insuffisants' });
+    }
     const [partner] = await connection.query('SELECT id FROM partners WHERE id = ? LIMIT 1', [id]);
     if (partner.length === 0) {
       return res.status(404).json({ success: false, message: 'Partenaire introuvable' });

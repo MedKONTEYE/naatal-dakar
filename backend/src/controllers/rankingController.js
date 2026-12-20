@@ -53,7 +53,11 @@ async function getRanking(req, res) {
           : 'total_gagne DESC, interventions_validees DESC';
 
       const [rows] = await connection.query(
-        `SELECT u.email, u.nom, u.telephone,
+        `SELECT u.nom,
+                CASE
+                  WHEN u.email = ? THEN u.email
+                  ELSE CONCAT(LEFT(u.email, 1), '***@', SUBSTRING_INDEX(u.email, '@', -1))
+                END AS email,
                 ew.total_gagne, ew.total_depense, ew.solde_points,
                 COUNT(ti.id) AS interventions_validees
            FROM utilisateurs u
@@ -61,10 +65,10 @@ async function getRanking(req, res) {
            LEFT JOIN tree_interventions ti
                   ON ti.utilisateur_email = u.email AND ti.statut = 'valide'
           WHERE u.role = 'utilisateur' AND u.actif = 1
-          GROUP BY u.email, u.nom, u.telephone, ew.total_gagne, ew.total_depense, ew.solde_points
+          GROUP BY u.email, u.nom, ew.total_gagne, ew.total_depense, ew.solde_points
           ORDER BY ${orderBy}
           LIMIT ? OFFSET ?`,
-        [limite, offset]
+        [req.user.email, limite, offset]
       );
       const [[countRow]] = await connection.query(
         `SELECT COUNT(*) AS total
@@ -109,7 +113,11 @@ async function getQuartierRanking(req, res) {
     }
 
     const [ranking] = await connection.query(
-      `SELECT u.email, u.nom, u.telephone,
+      `SELECT u.nom,
+              CASE
+                WHEN u.email = ? THEN u.email
+                ELSE CONCAT(LEFT(u.email, 1), '***@', SUBSTRING_INDEX(u.email, '@', -1))
+              END AS email,
               ew.total_gagne, ew.solde_points,
               COUNT(ti.id) AS interventions_validees,
               COALESCE(SUM(ti.points_accordes), 0) AS points_quartier
@@ -118,10 +126,10 @@ async function getQuartierRanking(req, res) {
          JOIN tree_interventions ti ON ti.utilisateur_email = u.email AND ti.statut = 'valide'
          JOIN arbres a ON a.id = ti.arbre_id
         WHERE u.role = 'utilisateur' AND u.actif = 1 AND a.quartier = ?
-        GROUP BY u.email, u.nom, u.telephone, ew.total_gagne, ew.solde_points
+        GROUP BY u.email, u.nom, ew.total_gagne, ew.solde_points
         ORDER BY points_quartier DESC, interventions_validees DESC
         LIMIT ?`,
-      [safeQuartier, limite]
+      [req.user.email, safeQuartier, limite]
     );
 
     const [[totalRow]] = await connection.query(
@@ -159,6 +167,9 @@ async function awardBadge(req, res) {
   const { userEmail, badgeId, badgeName } = req.body || {};
 
   try {
+    if (!['super_admin', 'administrateur'].includes(req.user.role)) {
+      throw new GreenRewardsError('Droits insuffisants pour attribuer un badge', 403);
+    }
     const targetEmail = typeof userEmail === 'string' ? userEmail.trim().toLowerCase() : '';
     const challengeId = typeof badgeId === 'string' ? badgeId.trim() : '';
     if (!targetEmail || !challengeId) {

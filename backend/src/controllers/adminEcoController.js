@@ -42,6 +42,9 @@ async function getAdminStats(req, res) {
   const connection = await getPool().getConnection();
 
   try {
+    if (!['super_admin', 'administrateur'].includes(req.user.role)) {
+      return res.status(403).json({ success: false, message: 'Droits insuffisants' });
+    }
     const [[citoyens]] = await connection.query(
       "SELECT COUNT(*) AS total FROM utilisateurs WHERE role = 'utilisateur' AND actif = 1"
     );
@@ -147,6 +150,9 @@ async function createEcoChallenge(req, res) {
     req.body || {};
 
   try {
+    if (!['super_admin', 'administrateur'].includes(req.user.role)) {
+      throw new GreenRewardsError('Droits insuffisants pour gérer les défis', 403);
+    }
     const safeTitre = typeof titre === 'string' ? titre.trim() : '';
     if (safeTitre.length < 2 || safeTitre.length > 255) {
       throw new GreenRewardsError('Le titre du défi doit contenir entre 2 et 255 caractères', 400);
@@ -212,6 +218,9 @@ async function updateEcoChallenge(req, res) {
     req.body || {};
 
   try {
+    if (!['super_admin', 'administrateur'].includes(req.user.role)) {
+      throw new GreenRewardsError('Droits insuffisants pour gérer les défis', 403);
+    }
     const [challenge] = await connection.query(
       'SELECT * FROM eco_challenges WHERE id = ? LIMIT 1',
       [challenge_id]

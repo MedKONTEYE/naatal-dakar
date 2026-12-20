@@ -53,6 +53,12 @@ const Login = () => {
     if (user) navigate(redirectTo, { replace: true });
   }, [user, navigate, redirectTo]);
 
+  useEffect(() => {
+    if (location.state?.reason === 'inactivity') {
+      setNotice('Session fermée automatiquement après 10 minutes d’inactivité.');
+    }
+  }, [location.state]);
+
   // Après l'inscription, on bascule sur l'onglet connexion : le focus est
   // placé sur le mot de passe pour que l'utilisateur n'ait plus qu'à le saisir.
   useEffect(() => {
@@ -346,7 +352,7 @@ const Login = () => {
                 </div>
                 {isRegister && (
                   <p className="text-xs text-gray-500 mt-1.5">
-                    Au moins 8 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial.
+                    Au moins 12 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial.
                   </p>
                 )}
               </div>

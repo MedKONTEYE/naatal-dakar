@@ -10,6 +10,7 @@ const helmet = require('helmet');
 const { connectDB, getPool, closeDB } = require('./config/db');
 const { assertSecurityConfig } = require('./config/security');
 const errorHandler = require('./middleware/errorHandler');
+const sanitizeRequest = require('./middleware/sanitizeRequest');
 const { apiLimiter } = require('./middleware/rateLimit');
 const { initSocket, closeRealtime } = require('./realtime/socket');
 
@@ -52,6 +53,10 @@ app.disable('x-powered-by');
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'same-site' }
 }));
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(self), geolocation=(self), microphone=()');
+  next();
+});
 app.use(cors({
   origin: (origin, callback) => {
     // Les appels serveur-à-serveur sans en-tête Origin restent autorisés.
@@ -60,13 +65,14 @@ app.use(cors({
     }
     return callback(null, false);
   },
-  credentials: true,
+  credentials: false,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   maxAge: 600
 }));
 app.use(express.json({ limit: '100kb', strict: true }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
+app.use(sanitizeRequest);
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads'), {
   maxAge: '7d',
   immutable: false

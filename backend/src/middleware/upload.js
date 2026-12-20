@@ -46,6 +46,35 @@ const uploadPlantImage = multer({
 const hashFile = (filePath) =>
   crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 
+// Vérifie la signature binaire réelle du fichier : le Content-Type déclaré par
+// le navigateur ne suffit pas (un fichier HTML peut être annoncé comme image).
+const isAllowedImageFile = (filePath, mimeType) => {
+  try {
+    const buffer = Buffer.alloc(12);
+    const descriptor = fs.openSync(filePath, 'r');
+    fs.readSync(descriptor, buffer, 0, 12, 0);
+    fs.closeSync(descriptor);
+    if (mimeType === 'image/jpeg') {
+      return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    }
+    if (mimeType === 'image/png') {
+      return buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    }
+    if (mimeType === 'image/gif') {
+      return buffer.subarray(0, 3).toString('ascii') === 'GIF';
+    }
+    if (mimeType === 'image/webp') {
+      return (
+        buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+      );
+    }
+    return false;
+  } catch (error) {
+    return false;
+  }
+};
+
 const hashUploadedUrl = (url) => {
   if (!url || typeof url !== 'string') return null;
   const cleanUrl = url.trim();
@@ -69,5 +98,6 @@ module.exports = {
   uploadPlantImage,
   hashFile,
   hashUploadedUrl,
-  uploadUrlFromFile
+  uploadUrlFromFile,
+  isAllowedImageFile
 };

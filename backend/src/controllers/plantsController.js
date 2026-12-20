@@ -21,7 +21,8 @@ const {
 const {
   uploadUrlFromFile,
   hashUploadedUrl,
-  hashFile
+  hashFile,
+  isAllowedImageFile
 } = require('../middleware/upload');
 
 const PLANT_SELECT = `
@@ -259,8 +260,11 @@ const getPlantDetails = async (
     isFollowing = followRows.length > 0;
   }
 
+  const visibleInterventions = interventions.filter(
+    (item) => includePrivate || item.statut !== 'en_attente'
+  );
   const contributorsMap = new Map();
-  interventions.forEach((item) => {
+  visibleInterventions.forEach((item) => {
     if (!item.utilisateur_email) return;
     const label = anonymizeName(item.utilisateur_nom);
     if (!contributorsMap.has(item.utilisateur_email)) {
@@ -285,7 +289,8 @@ const getPlantDetails = async (
       ...photo,
       uploaded_by: includePrivate ? photo.uploaded_by : undefined
     })),
-    interventions: interventions.map((item) => ({
+    interventions: visibleInterventions
+      .map((item) => ({
       id: item.id,
       arbre_id: item.arbre_id,
       type_intervention: item.type_intervention,
@@ -294,13 +299,15 @@ const getPlantDetails = async (
       date_intervention: item.date_intervention,
       heure_intervention: item.heure_intervention,
       description: item.description || '',
-      photo_proof_url: item.photo_proof_url || null,
-      photo_avant_url: item.photo_avant_url || null,
-      photo_apres_url: item.photo_apres_url || null,
-      coord_gps: parseJson(item.coord_gps, null),
-      distance_metres: item.distance_metres === null || item.distance_metres === undefined
-        ? null
-        : Number(item.distance_metres),
+      photo_proof_url: includePrivate ? item.photo_proof_url || null : undefined,
+      photo_avant_url: includePrivate ? item.photo_avant_url || null : undefined,
+      photo_apres_url: includePrivate ? item.photo_apres_url || null : undefined,
+      coord_gps: includePrivate ? parseJson(item.coord_gps, null) : undefined,
+      distance_metres: includePrivate
+        ? item.distance_metres === null || item.distance_metres === undefined
+          ? null
+          : Number(item.distance_metres)
+        : undefined,
       verification_notes: includePrivate ? item.verification_notes : undefined,
       statut: item.statut,
       date_validation: item.date_validation,
@@ -1360,6 +1367,17 @@ const uploadPlantPhoto = async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, message: 'Aucune image reçue' });
+    }
+    if (!isAllowedImageFile(req.file.path, req.file.mimetype)) {
+      try {
+        require('fs').unlinkSync(req.file.path);
+      } catch (cleanupError) {
+        // Le fichier a peut-être déjà été supprimé.
+      }
+      return res.status(400).json({
+        success: false,
+        message: 'Le contenu du fichier ne correspond pas à une image autorisée.'
+      });
     }
     const url = uploadUrlFromFile(req.file);
     return res.status(201).json({

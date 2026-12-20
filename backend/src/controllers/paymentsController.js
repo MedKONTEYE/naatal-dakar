@@ -177,6 +177,9 @@ async function createPaymentRequest(req, res) {
   } = req.body || {};
 
   try {
+    if (!['super_admin', 'administrateur'].includes(user.role)) {
+      throw new GreenRewardsError('Droits insuffisants pour générer un QR de paiement', 403);
+    }
     const partnerId = typeof partner_id === 'string' ? partner_id.trim() : '';
     if (!partnerId) {
       throw new GreenRewardsError('Commerçant requis', 400);
@@ -276,6 +279,9 @@ async function listPaymentRequests(req, res) {
   const connection = await getPool().getConnection();
 
   try {
+    if (!['super_admin', 'administrateur'].includes(req.user.role)) {
+      return res.status(403).json({ success: false, message: 'Droits insuffisants' });
+    }
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 30));
     const [rows] = await connection.query(
       `${PAYMENT_REQUEST_SELECT} ORDER BY pr.created_at DESC, pr.id DESC LIMIT ?`,
@@ -669,6 +675,9 @@ async function validatePayment(req, res) {
   const { user: validatingUser } = req;
 
   try {
+    if (!['super_admin', 'administrateur'].includes(validatingUser.role)) {
+      throw new GreenRewardsError('Droits insuffisants pour valider un paiement', 403);
+    }
     await connection.beginTransaction();
 
     const [payments] = await connection.query(

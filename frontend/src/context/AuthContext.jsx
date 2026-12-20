@@ -37,6 +37,29 @@ export const AuthProvider = ({ children }) => {
     };
   }, []);
 
+  // Synchronise la session entre les onglets : une déconnexion (manuelle ou
+  // pour inactivité) dans un onglet ferme immédiatement les autres.
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key !== TOKEN_KEY) return;
+      if (!event.newValue) {
+        setUser(null);
+        return;
+      }
+      axios
+        .get('/api/auth/me')
+        .then((response) => setUser(response.data.user))
+        .catch((error) => {
+          if (error.response?.status === 401) {
+            localStorage.removeItem(TOKEN_KEY);
+            setUser(null);
+          }
+        });
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   useEffect(() => {
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token) {

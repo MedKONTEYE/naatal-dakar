@@ -392,6 +392,7 @@ const changeRole = async (req, res, next) => {
       'UPDATE utilisateurs SET role = ?, permissions = ?, token_version = token_version + 1 WHERE email = ?',
       [role, JSON.stringify(role === 'super_admin' ? [] : parseOverrides(target.permissions)), target.email]
     );
+    disconnectUser(target.email);
 
     const updated = await findUser(target.email);
     return res.json({ success: true, message: 'Rôle mis à jour', user: serializeUser(updated) });
@@ -417,6 +418,7 @@ const changeStatus = async (req, res, next) => {
       'UPDATE utilisateurs SET actif = ?, token_version = token_version + 1 WHERE email = ?',
       [actif ? 1 : 0, target.email]
     );
+    disconnectUser(target.email);
 
     const updated = await findUser(target.email);
     return res.json({
@@ -452,6 +454,7 @@ const resetPassword = async (req, res, next) => {
       'UPDATE utilisateurs SET mot_de_passe = ?, token_version = token_version + 1 WHERE email = ?',
       [hash, target.email]
     );
+    disconnectUser(target.email);
 
     return res.json({
       success: true,

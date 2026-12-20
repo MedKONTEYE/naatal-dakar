@@ -597,7 +597,7 @@ const MonCompte = () => {
                 />
               </div>
               <p className="text-xs text-gray-500 mt-1.5">
-                Au moins 8 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial.
+                Au moins 12 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial.
               </p>
             </div>
 

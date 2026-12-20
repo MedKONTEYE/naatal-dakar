@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 const { getPool } = require('../config/db');
-const { getJwtSecret, JWT_ISSUER, JWT_AUDIENCE, JWT_ALGORITHM } = require('../config/security');
+const { getJwtSecret, JWT_ISSUER, JWT_AUDIENCE, JWT_ALGORITHM, SESSION_INACTIVITY_SECONDS } = require('../config/security');
 const { effectivePermissions, hasPermission } = require('../config/roles');
 
 const parsePermissions = (value) => {
@@ -58,7 +58,13 @@ const requireAuth = async (req, res, next) => {
   try {
     const [rows] = await getPool().query(
       `SELECT email, nom, telephone, role, actif, permissions,
-              token_version AS tokenVersion, derniere_connexion AS derniereConnexion
+              token_version AS tokenVersion, derniere_connexion AS derniereConnexion,
+              derniere_activite AS derniereActivite,
+              TIMESTAMPDIFF(
+                SECOND,
+                COALESCE(derniere_activite, derniere_connexion, NOW()),
+                NOW()
+              ) AS inactiviteSecondes
        FROM utilisateurs WHERE email = ? LIMIT 1`,
       [userEmail]
     );
@@ -69,6 +75,24 @@ const requireAuth = async (req, res, next) => {
 
     if (Number(payload.ver) !== Number(rows[0].tokenVersion)) {
       return res.status(401).json({ success: false, message: 'Session invalide ou expirée' });
+    }
+
+    const inactivitySeconds = Number(rows[0].inactiviteSecondes);
+    if (Number.isFinite(inactivitySeconds) && inactivitySeconds >= SESSION_INACTIVITY_SECONDS) {
+      return res.status(401).json({
+        success: false,
+        code: 'SESSION_INACTIVE',
+        message: `Session expirée après ${Math.round(SESSION_INACTIVITY_SECONDS / 60)} minutes d’inactivité`
+      });
+    }
+
+    // Évite une écriture à chaque requête tout en gardant une fenêtre glissante
+    // précise : la dernière activité est rafraîchie au moins une fois par minute.
+    if (!Number.isFinite(inactivitySeconds) || inactivitySeconds >= 60) {
+      await getPool().query(
+        'UPDATE utilisateurs SET derniere_activite = NOW() WHERE email = ?',
+        [userEmail]
+      );
     }
 
     req.user = mapUser(rows[0]);

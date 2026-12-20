@@ -766,7 +766,7 @@ const Utilisateurs = () => {
             >
               <input
                 type="password"
-                minLength={8}
+                minLength={12}
                 maxLength={72}
                 autoComplete="new-password"
                 value={form.password}

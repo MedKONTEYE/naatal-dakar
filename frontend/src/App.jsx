@@ -23,6 +23,7 @@ import { CampaignProvider } from './context/CampaignContext';
 import { DataSyncProvider } from './context/DataSyncContext';
 import { ProgrammeProvider } from './context/ProgrammeContext';
 import { MessagingProvider } from './context/MessagingContext';
+import InactivityGuard from './components/InactivityGuard';
 
 // La page de scan embarque la bibliothèque de lecture de QR codes :
 // on la charge à la demande pour ne pas alourdir le bundle initial.
@@ -152,6 +153,7 @@ function App() {
         <ProgrammeProvider>
           <CampaignProvider>
             <Router>
+              <InactivityGuard />
               <AppRoutes />
             </Router>
           </CampaignProvider>

@@ -20,6 +20,6 @@ router.get('/:id', getPartnerById);
 router.post('/', requireAuth, requirePermission('operations.write'), createPartner);
 router.put('/:id', requireAuth, requirePermission('operations.write'), updatePartner);
 router.post('/:id/qr-code', requireAuth, requirePermission('operations.write'), generatePartnerQRCode);
-router.get('/:id/qr-codes', requireAuth, requirePermission('operations.read'), getPartnerQRCodes);
+router.get('/:id/qr-codes', requireAuth, requirePermission('operations.write'), getPartnerQRCodes);
 
 module.exports = router;

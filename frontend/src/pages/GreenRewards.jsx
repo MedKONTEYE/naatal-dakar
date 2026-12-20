@@ -1468,7 +1468,7 @@ const GreenRewards = () => {
                     const isMe = entry.email === user.email;
                     return (
                       <div
-                        key={entry.email}
+                        key={`${entry.email}-${index}`}
                         className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 ${
                           isMe ? 'bg-naatal-green-light' : 'bg-gray-50'
                         }`}

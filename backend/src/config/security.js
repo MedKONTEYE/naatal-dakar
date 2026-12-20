@@ -26,6 +26,15 @@ const JWT_ISSUER = 'naatal-dakar';
 const JWT_AUDIENCE = 'naatal-dakar-web';
 const JWT_ALGORITHM = 'HS256';
 
+// Déconnexion automatique après 10 minutes sans activité par défaut.
+// La valeur est configurable via SESSION_INACTIVITY_MINUTES pour les déploiements
+// qui ont une politique de session différente.
+const SESSION_INACTIVITY_MINUTES = Math.min(
+  1440,
+  Math.max(1, Number(process.env.SESSION_INACTIVITY_MINUTES) || 10)
+);
+const SESSION_INACTIVITY_SECONDS = SESSION_INACTIVITY_MINUTES * 60;
+
 const assertSecurityConfig = () => {
   getJwtSecret();
   const jwtExpiresIn = String(process.env.JWT_EXPIRES_IN || '24h').trim();
@@ -45,5 +54,7 @@ module.exports = {
   getJwtSecret,
   JWT_ISSUER,
   JWT_AUDIENCE,
-  JWT_ALGORITHM
+  JWT_ALGORITHM,
+  SESSION_INACTIVITY_MINUTES,
+  SESSION_INACTIVITY_SECONDS
 };
