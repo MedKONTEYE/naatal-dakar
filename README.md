@@ -87,7 +87,7 @@ Les données de démonstration sont insérées uniquement si les tables sont vid
 `utilisateurs` est vide, le compte administrateur est créé avec les valeurs de
 `backend/.env`. `ADMIN_PASSWORD` est obligatoire et doit respecter la politique suivante :
 
-- 8 caractères minimum (72 octets maximum) ;
+- exactement 8 caractères ;
 - au moins une minuscule, une majuscule, un chiffre et un caractère spécial.
 
 Générez un secret JWT aléatoire et un mot de passe fort avant le premier lancement :
@@ -503,7 +503,7 @@ privilèges. Une fois le compte créé, l'utilisateur est redirigé vers l'ongle
 l'inscription : il se connecte ensuite avec son email et son mot de passe. Le
 compte peut être promu par un administrateur depuis la page **Utilisateurs**.
 
-Le mot de passe doit contenir au moins 8 caractères, avec une majuscule, une
+Le mot de passe doit contenir exactement 8 caractères, avec une majuscule, une
 minuscule, un chiffre et un caractère spécial. Les inscriptions sont limitées à
 10 par heure et par adresse IP/email.
 

@@ -766,8 +766,8 @@ const Utilisateurs = () => {
             >
               <input
                 type="password"
-                minLength={12}
-                maxLength={72}
+                minLength={8}
+                maxLength={8}
                 autoComplete="new-password"
                 value={form.password}
                 onChange={(event) => setForm({ ...form, password: event.target.value })}

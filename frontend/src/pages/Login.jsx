@@ -335,7 +335,8 @@ const Login = () => {
                     type={showPassword ? 'text' : 'password'}
                     required
                     autoComplete={isRegister ? 'new-password' : 'current-password'}
-                    maxLength={72}
+                    minLength={isRegister ? 8 : undefined}
+                    maxLength={isRegister ? 8 : 72}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     className={passwordInputClass}
@@ -352,7 +353,7 @@ const Login = () => {
                 </div>
                 {isRegister && (
                   <p className="text-xs text-gray-500 mt-1.5">
-                    Au moins 12 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial.
+                    8 caractères exactement, avec une majuscule, une minuscule, un chiffre et un caractère spécial.
                   </p>
                 )}
               </div>
@@ -370,7 +371,8 @@ const Login = () => {
                       type={showPassword ? 'text' : 'password'}
                       required
                       autoComplete="new-password"
-                      maxLength={72}
+                      minLength={8}
+                      maxLength={8}
                       value={confirmPassword}
                       onChange={(event) => setConfirmPassword(event.target.value)}
                       className={inputClass}

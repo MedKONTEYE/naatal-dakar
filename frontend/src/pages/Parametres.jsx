@@ -283,15 +283,15 @@ const Parametres = () => {
                   <input
                     type="password"
                     required
-                    minLength={12}
-                    maxLength={72}
+                    minLength={8}
+                    maxLength={8}
                     autoComplete="new-password"
                     value={passwordForm.newPassword}
                     onChange={(event) => setPasswordForm({ ...passwordForm, newPassword: event.target.value })}
                     className="input-field"
                   />
                   <p className="text-xs text-gray-500 mt-1">
-                    12 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.
+                    8 caractères exactement, avec majuscule, minuscule, chiffre et caractère spécial.
                   </p>
                 </div>
                 <div>
@@ -299,8 +299,8 @@ const Parametres = () => {
                   <input
                     type="password"
                     required
-                    minLength={12}
-                    maxLength={72}
+                    minLength={8}
+                    maxLength={8}
                     autoComplete="new-password"
                     value={passwordForm.confirmPassword}
                     onChange={(event) => setPasswordForm({ ...passwordForm, confirmPassword: event.target.value })}

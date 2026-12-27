@@ -183,12 +183,8 @@ const password = (value, { field = 'Mot de passe', required = true } = {}) => {
     if (required) throw new ValidationError(`${field} est requis`);
     return '';
   }
-  const bytes = Buffer.byteLength(value, 'utf8');
-  if (bytes < 12) {
-    throw new ValidationError(`${field} doit contenir au moins 12 caractères`);
-  }
-  if (bytes > 72) {
-    throw new ValidationError(`${field} ne doit pas dépasser 72 octets`);
+  if (value.length !== 8) {
+    throw new ValidationError(`${field} doit contenir exactement 8 caractères`);
   }
   if (!/[a-z]/.test(value) || !/[A-Z]/.test(value) || !/[0-9]/.test(value) || !/[^A-Za-z0-9]/.test(value)) {
     throw new ValidationError(

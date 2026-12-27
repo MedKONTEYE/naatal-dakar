@@ -61,9 +61,15 @@ const readEmail = (value) => validateEmail(value, { field: 'Email de l’utilisa
 
 const escapeLike = (value) => value.replace(/[\\%_]/g, '\\$&');
 
+const PASSWORD_ALPHABET = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
 const generatePassword = () => {
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const candidate = `Nt1!${crypto.randomBytes(18).toString('base64url')}`;
+    const suffix = Array.from(
+      crypto.randomBytes(4),
+      (byte) => PASSWORD_ALPHABET[byte % PASSWORD_ALPHABET.length]
+    ).join('');
+    const candidate = `Nt1!${suffix}`;
     try {
       return validatePassword(candidate, { field: 'Mot de passe généré' });
     } catch (error) {

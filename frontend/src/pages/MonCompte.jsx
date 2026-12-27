@@ -589,7 +589,8 @@ const MonCompte = () => {
                   id="newPassword"
                   type="password"
                   required
-                  maxLength={72}
+                  minLength={8}
+                  maxLength={8}
                   autoComplete="new-password"
                   value={passwords.newPassword}
                   onChange={(event) => setPasswords((value) => ({ ...value, newPassword: event.target.value }))}
@@ -597,7 +598,7 @@ const MonCompte = () => {
                 />
               </div>
               <p className="text-xs text-gray-500 mt-1.5">
-                Au moins 12 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial.
+                8 caractères exactement, avec une majuscule, une minuscule, un chiffre et un caractère spécial.
               </p>
             </div>
 
@@ -609,7 +610,8 @@ const MonCompte = () => {
                   id="confirmNewPassword"
                   type="password"
                   required
-                  maxLength={72}
+                  minLength={8}
+                  maxLength={8}
                   autoComplete="new-password"
                   value={passwords.confirmPassword}
                   onChange={(event) => setPasswords((value) => ({ ...value, confirmPassword: event.target.value }))}
