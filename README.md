@@ -122,11 +122,13 @@ permissions côté backend (voir « Gestion des utilisateurs et des rôles »).
 - `PUT /api/auth/profile` : modification du profil
 - `PUT /api/auth/password` : changement de mot de passe (mot de passe fort requis)
 
-La page `/login` permet de se connecter. Une fois connecté, le nom et le rôle de
+La page d'accueil publique `/` présente le programme, ses trois piliers, ses objectifs
+et ses fonctionnalités. Un visiteur non connecté y accède librement et peut ouvrir la
+page `/login` pour se connecter ou créer un compte. Un utilisateur déjà connecté qui
+ouvre `/` est redirigé vers son espace : `/tableau-de-bord` pour un administrateur,
+`/interventions` pour les autres rôles. Une fois connecté, le nom et le rôle de
 l'utilisateur apparaissent dans l'en-tête et les boutons d'écriture sont disponibles.
-Sans connexion, l'application reste consultable en lecture seule : il s'agit d'un choix
-fonctionnel, les données exposées étant des données environnementales agrégées et non
-nominatives.
+Les données de l'application ne sont jamais consultables sans session active.
 
 ## Gestion des utilisateurs et des rôles
 
@@ -370,7 +372,8 @@ npm run test:security
 
 ## Fonctionnalités
 
-- **Tableau de bord** - Vue globale avec KPIs, graphiques et activités récentes
+- **Page d'accueil publique** - Présentation du programme, des trois piliers, des objectifs, des fonctionnalités et de Green Rewards, avec accès à la connexion et à la création de compte
+- **Tableau de bord** (`/tableau-de-bord`) - Vue globale avec KPIs, graphiques et activités récentes
 - **Carte interactive** - Localisation des interventions à Dakar (Leaflet)
 - **Gestion des interventions** - CRUD complet avec filtres et validation
 - **Reverdissement** - CRUD complet des opérations de plantation (villes/sites, espèces, arbres plantés, survivants, non survivants, date, entretien), suivi du taux de survie
@@ -485,16 +488,18 @@ Notes :
 
 ## Comptes utilisateurs
 
-**Toute l'application est protégée.** Un visiteur non connecté est redirigé vers
+La page d'accueil `/` est publique. **Toutes les pages de l'application sont
+protégées** : un visiteur non connecté qui tente d'y accéder est redirigé vers
 `/login` ; après connexion, il retrouve automatiquement la page qu'il avait
 demandée. Les API de données (`dashboard`, `interventions`, `trees`, `waste`,
 `citizens`, `teams`, `reports`) exigent également un jeton JWT valide. Seules
 les informations institutionnelles (`/api/parametres`, `/api/campagne`) restent
-lisibles publiquement pour l'écran de connexion.
+lisibles publiquement pour la page d'accueil et l'écran de connexion.
 
 ### Créer un compte
 
-Depuis la page `/login`, l'onglet **Créer un compte** permet à un utilisateur de
+Depuis la page `/login` (ou le bouton **Créer un compte** de la page d'accueil),
+l'onglet **Créer un compte** permet à un utilisateur de
 s'inscrire avec son nom, son email, un téléphone facultatif et un mot de passe.
 Le compte est créé avec le rôle `utilisateur` (accès en lecture seule) : le rôle
 n'est jamais choisi par le formulaire, ce qui empêche toute élévation de

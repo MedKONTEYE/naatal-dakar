@@ -40,7 +40,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     {
       label: 'Pilotage',
       items: [
-        { path: '/', icon: LayoutDashboard, label: "Vue d'ensemble", adminOnly: true },
+        { path: '/tableau-de-bord', icon: LayoutDashboard, label: "Vue d'ensemble", adminOnly: true },
         { path: '/carte', icon: MapPin, label: 'Carte des interventions' },
         { path: '/interventions', icon: ClipboardList, label: 'Interventions' },
         { path: '/reverdissement', icon: TreePine, label: 'Reverdissement' }
@@ -150,7 +150,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                   <NavLink
                     key={item.path}
                     to={item.path}
-                    end={item.path === '/'}
+                    end={item.path === '/tableau-de-bord'}
                     onClick={onClose}
                     className={({ isActive }) => `
                       group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200

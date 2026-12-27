@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Lock,
   Mail,
   ShieldCheck,
+  ArrowLeft,
   ArrowRight,
   User,
   UserPlus,
@@ -33,7 +34,9 @@ const Login = () => {
   const from = location.state?.from;
   const redirectTo = from ? `${from.pathname}${from.search || ''}${from.hash || ''}` : '/';
 
-  const [mode, setMode] = useState('login');
+  const [mode, setMode] = useState(() => (
+    new URLSearchParams(location.search).get('mode') === 'register' ? 'register' : 'login'
+  ));
   const [nom, setNom] = useState('');
   const [email, setEmail] = useState('');
   const [telephone, setTelephone] = useState('');
@@ -74,6 +77,10 @@ const Login = () => {
     setPassword('');
     setConfirmPassword('');
     setShowPassword(false);
+    navigate(
+      { pathname: '/login', search: nextMode === 'register' ? '?mode=register' : '' },
+      { replace: true, state: location.state }
+    );
   };
 
   const handleSubmit = async (event) => {
@@ -186,6 +193,13 @@ const Login = () => {
       {/* Formulaire */}
       <main className="min-h-screen flex flex-col items-center justify-center px-4 py-10 sm:px-8">
         <div className="w-full max-w-md">
+          <Link
+            to="/"
+            className="mb-4 inline-flex items-center gap-1.5 rounded-lg px-1 py-1 text-sm font-medium text-slate-500 transition-colors hover:text-naatal-green-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-naatal-green/20"
+          >
+            <ArrowLeft size={16} />
+            Retour à l’accueil
+          </Link>
           <div className="lg:hidden mb-6">
             <div className="flex items-center gap-3">
               <span className="inline-flex shrink-0 items-center justify-center rounded-2xl bg-white p-1 shadow-glow ring-1 ring-slate-100">

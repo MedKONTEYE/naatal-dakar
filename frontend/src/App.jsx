@@ -13,6 +13,7 @@ import Rapports from './pages/Rapports';
 import Parametres from './pages/Parametres';
 import Utilisateurs from './pages/Utilisateurs';
 import Login from './pages/Login';
+import Accueil from './pages/Accueil';
 import MonCompte from './pages/MonCompte';
 import Messages from './pages/Messages';
 import Plantes from './pages/Plantes';
@@ -54,6 +55,16 @@ const AdminOnlyRoute = ({ children }) => {
   return children;
 };
 
+// Page d'accueil publique : un visiteur découvre le programme et les
+// fonctionnalités ; un utilisateur déjà connecté rejoint directement son
+// espace de travail (tableau de bord pour un administrateur, interventions
+// pour les autres rôles).
+const HomeRoute = () => {
+  const { user, isAdmin } = useAuth();
+  if (!user) return <Accueil />;
+  return <Navigate to={isAdmin ? '/tableau-de-bord' : '/interventions'} replace />;
+};
+
 // Toutes les pages de l'application exigent une session active : un visiteur
 // non connecté est renvoyé vers /login, puis revient à la page demandée.
 const ProtectedRoute = ({ children }) => {
@@ -79,6 +90,7 @@ function AppRoutes() {
 
   return (
     <Routes>
+      <Route path="/" element={<HomeRoute />} />
       <Route path="/login" element={<Login />} />
       {/* Fiche publique accessible directement en scannant le QR code d'une plante. */}
       <Route path="/p/:id" element={<PlanteDetail publicMode />} />
@@ -90,7 +102,7 @@ function AppRoutes() {
               <Layout>
                 <Routes>
                   <Route
-                    path="/"
+                    path="/tableau-de-bord"
                     element={
                       <AdminOnlyRoute>
                         <Dashboard />
