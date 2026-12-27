@@ -40,9 +40,11 @@ const PageLoader = () => (
 // Les pages d'administration (utilisateurs, permissions) sont inaccessibles
 // aux comptes qui ne disposent pas de la permission requise.
 const AdminRoute = ({ children, permission = 'users.read' }) => {
-  const { user, can } = useAuth();
+  const { user, can, isAdmin } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
-  if (!can(permission)) return <Navigate to="/" replace />;
+  if (!can(permission)) {
+    return <Navigate to={isAdmin ? '/tableau-de-bord' : '/interventions'} replace />;
+  }
   return children;
 };
 
@@ -53,16 +55,6 @@ const AdminOnlyRoute = ({ children }) => {
   if (!user) return <Navigate to="/login" replace />;
   if (!isAdmin) return <Navigate to="/interventions" replace />;
   return children;
-};
-
-// Page d'accueil publique : un visiteur découvre le programme et les
-// fonctionnalités ; un utilisateur déjà connecté rejoint directement son
-// espace de travail (tableau de bord pour un administrateur, interventions
-// pour les autres rôles).
-const HomeRoute = () => {
-  const { user, isAdmin } = useAuth();
-  if (!user) return <Accueil />;
-  return <Navigate to={isAdmin ? '/tableau-de-bord' : '/interventions'} replace />;
 };
 
 // Toutes les pages de l'application exigent une session active : un visiteur
@@ -90,7 +82,10 @@ function AppRoutes() {
 
   return (
     <Routes>
-      <Route path="/" element={<HomeRoute />} />
+      {/* La page d'accueil est toujours affichée à la racine, que l'utilisateur
+          soit connecté ou non : elle mène ensuite vers la connexion ou vers
+          l'espace de travail. */}
+      <Route path="/" element={<Accueil />} />
       <Route path="/login" element={<Login />} />
       {/* Fiche publique accessible directement en scannant le QR code d'une plante. */}
       <Route path="/p/:id" element={<PlanteDetail publicMode />} />
@@ -147,7 +142,7 @@ function AppRoutes() {
                   />
                   <Route path="/parametres" element={<Parametres />} />
                   <Route path="/compte" element={<MonCompte />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
+                  <Route path="*" element={<Navigate to="/tableau-de-bord" replace />} />
                 </Routes>
               </Layout>
             </MessagingProvider>

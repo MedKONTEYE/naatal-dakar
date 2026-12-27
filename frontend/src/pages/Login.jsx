@@ -27,12 +27,14 @@ const PILLARS = [
 ];
 
 const Login = () => {
-  const { login, register, user } = useAuth();
+  const { login, register, user, isAdmin } = useAuth();
   const { programme } = useProgramme();
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from;
-  const redirectTo = from ? `${from.pathname}${from.search || ''}${from.hash || ''}` : '/';
+  const fromPath = from ? `${from.pathname}${from.search || ''}${from.hash || ''}` : '';
+  const workspacePath = isAdmin ? '/tableau-de-bord' : '/interventions';
+  const redirectTo = fromPath || workspacePath;
 
   const [mode, setMode] = useState(() => (
     new URLSearchParams(location.search).get('mode') === 'register' ? 'register' : 'login'
@@ -108,8 +110,11 @@ const Login = () => {
         setNotice('Inscription confirmée ! Votre compte a bien été créé. Connectez-vous avec votre email et votre mot de passe.');
         setFocusPassword(true);
       } else {
-        await login(email, password);
-        navigate(redirectTo, { replace: true });
+        const loggedUser = await login(email, password);
+        const adminRoles = ['super_admin', 'administrateur'];
+        const target = fromPath
+          || (adminRoles.includes(loggedUser.role) ? '/tableau-de-bord' : '/interventions');
+        navigate(target, { replace: true });
       }
     } catch (err) {
       setError(

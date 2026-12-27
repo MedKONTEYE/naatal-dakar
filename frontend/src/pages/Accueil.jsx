@@ -25,6 +25,7 @@ import {
   Users,
   X
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useProgramme } from '../context/ProgrammeContext';
 import { useCampaign } from '../context/CampaignContext';
 import { formatDateFr } from '../utils/campagne';
@@ -183,9 +184,11 @@ const formatNumber = (value) =>
   new Intl.NumberFormat('fr-FR').format(Math.max(0, Number(value) || 0));
 
 const Accueil = () => {
+  const { user, isAdmin } = useAuth();
   const { programme, objectifs, loading: programmeLoading } = useProgramme();
   const { campagne, loading: campagneLoading } = useCampaign();
   const [menuOpen, setMenuOpen] = useState(false);
+  const workspacePath = isAdmin ? '/tableau-de-bord' : '/interventions';
 
   useEffect(() => {
     document.title = `${programme?.nom || PROGRAMME_PAR_DEFAUT.nom} - Plateforme citoyenne de gestion environnementale`;
@@ -307,20 +310,32 @@ const Accueil = () => {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link
-              to="/login"
-              className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-naatal-green/40 hover:text-naatal-green-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-naatal-green/20 sm:inline-flex"
-            >
-              <LogIn size={16} />
-              Se connecter
-            </Link>
-            <Link
-              to="/login?mode=register"
-              className="hidden items-center gap-2 rounded-xl bg-naatal-green px-3.5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_-14px_rgba(14,138,95,0.8)] transition-all hover:-translate-y-0.5 hover:bg-naatal-green-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-naatal-green/30 sm:inline-flex"
-            >
-              <UserPlus size={16} />
-              Créer un compte
-            </Link>
+            {user ? (
+              <Link
+                to={workspacePath}
+                className="hidden items-center gap-2 rounded-xl bg-naatal-green px-3.5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_-14px_rgba(14,138,95,0.8)] transition-all hover:-translate-y-0.5 hover:bg-naatal-green-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-naatal-green/30 sm:inline-flex"
+              >
+                <LayoutDashboard size={16} />
+                Mon espace
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:-translate-y-0.5 hover:border-naatal-green/40 hover:text-naatal-green-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-naatal-green/20 sm:inline-flex"
+                >
+                  <LogIn size={16} />
+                  Se connecter
+                </Link>
+                <Link
+                  to="/login?mode=register"
+                  className="hidden items-center gap-2 rounded-xl bg-naatal-green px-3.5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_-14px_rgba(14,138,95,0.8)] transition-all hover:-translate-y-0.5 hover:bg-naatal-green-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-naatal-green/30 sm:inline-flex"
+                >
+                  <UserPlus size={16} />
+                  Créer un compte
+                </Link>
+              </>
+            )}
 
             <button
               type="button"
@@ -352,24 +367,35 @@ const Accueil = () => {
                 </a>
               ))}
             </nav>
-            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {user ? (
               <Link
-                to="/login"
+                to={workspacePath}
                 onClick={closeMenu}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-naatal-green/40 hover:text-naatal-green-dark"
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-naatal-green px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_-14px_rgba(14,138,95,0.8)] transition-colors hover:bg-naatal-green-dark"
               >
-                <LogIn size={16} />
-                Se connecter
+                <LayoutDashboard size={16} />
+                Accéder à mon espace
               </Link>
-              <Link
-                to="/login?mode=register"
-                onClick={closeMenu}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-naatal-green px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_-14px_rgba(14,138,95,0.8)] transition-colors hover:bg-naatal-green-dark"
-              >
-                <UserPlus size={16} />
-                Créer un compte
-              </Link>
-            </div>
+            ) : (
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Link
+                  to="/login"
+                  onClick={closeMenu}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-naatal-green/40 hover:text-naatal-green-dark"
+                >
+                  <LogIn size={16} />
+                  Se connecter
+                </Link>
+                <Link
+                  to="/login?mode=register"
+                  onClick={closeMenu}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-naatal-green px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_-14px_rgba(14,138,95,0.8)] transition-colors hover:bg-naatal-green-dark"
+                >
+                  <UserPlus size={16} />
+                  Créer un compte
+                </Link>
+              </div>
+            )}
           </div>
         )}
       </header>
@@ -398,10 +424,10 @@ const Accueil = () => {
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  to="/login"
+                  to={user ? workspacePath : '/login'}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-naatal-green-dark shadow-lg shadow-emerald-950/25 transition-all hover:-translate-y-0.5 hover:bg-emerald-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/40"
                 >
-                  Se connecter à la plateforme
+                  {user ? 'Accéder à mon espace' : 'Se connecter à la plateforme'}
                   <ArrowRight size={18} />
                 </Link>
                 <a
@@ -678,7 +704,7 @@ const Accueil = () => {
                     </li>
                   </ul>
                   <Link
-                    to="/login"
+                    to={user ? '/green-rewards' : '/login'}
                     className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-naatal-green-dark shadow-lg shadow-emerald-950/25 transition-all hover:-translate-y-0.5 hover:bg-emerald-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/40"
                   >
                     Accéder à mes Green Rewards
@@ -751,25 +777,38 @@ const Accueil = () => {
                     Prêt à agir pour un Dakar plus vert et plus propre ?
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-emerald-50/80 sm:text-base">
-                    Connectez-vous à votre espace ou créez votre compte citoyen pour suivre
-                    la campagne et valoriser vos actions.
+                    {user
+                      ? 'Retrouvez votre tableau de bord, vos interventions et votre espace personnel pour suivre la campagne et valoriser vos actions.'
+                      : 'Connectez-vous à votre espace ou créez votre compte citoyen pour suivre la campagne et valoriser vos actions.'}
                   </p>
                 </div>
                 <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                  <Link
-                    to="/login?mode=register"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-naatal-green-dark shadow-lg shadow-emerald-950/25 transition-all hover:-translate-y-0.5 hover:bg-emerald-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/40"
-                  >
-                    <UserPlus size={17} />
-                    Créer un compte
-                  </Link>
-                  <Link
-                    to="/login"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-white/[0.18] focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/40"
-                  >
-                    <LogIn size={17} />
-                    Se connecter
-                  </Link>
+                  {user ? (
+                    <Link
+                      to={workspacePath}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-naatal-green-dark shadow-lg shadow-emerald-950/25 transition-all hover:-translate-y-0.5 hover:bg-emerald-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/40"
+                    >
+                      <LayoutDashboard size={17} />
+                      Accéder à mon espace
+                    </Link>
+                  ) : (
+                    <>
+                      <Link
+                        to="/login?mode=register"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-naatal-green-dark shadow-lg shadow-emerald-950/25 transition-all hover:-translate-y-0.5 hover:bg-emerald-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/40"
+                      >
+                        <UserPlus size={17} />
+                        Créer un compte
+                      </Link>
+                      <Link
+                        to="/login"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-white/[0.18] focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/40"
+                      >
+                        <LogIn size={17} />
+                        Se connecter
+                      </Link>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -820,22 +859,45 @@ const Accueil = () => {
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Accès</p>
               <ul className="mt-3 space-y-2">
-                <li>
-                  <Link
-                    to="/login"
-                    className="rounded text-sm text-slate-600 transition-colors hover:text-naatal-green-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-naatal-green/20"
-                  >
-                    Se connecter
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/login?mode=register"
-                    className="rounded text-sm text-slate-600 transition-colors hover:text-naatal-green-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-naatal-green/20"
-                  >
-                    Créer un compte
-                  </Link>
-                </li>
+                {user ? (
+                  <>
+                    <li>
+                      <Link
+                        to={workspacePath}
+                        className="rounded text-sm text-slate-600 transition-colors hover:text-naatal-green-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-naatal-green/20"
+                      >
+                        Mon espace
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/compte"
+                        className="rounded text-sm text-slate-600 transition-colors hover:text-naatal-green-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-naatal-green/20"
+                      >
+                        Mon compte
+                      </Link>
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li>
+                      <Link
+                        to="/login"
+                        className="rounded text-sm text-slate-600 transition-colors hover:text-naatal-green-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-naatal-green/20"
+                      >
+                        Se connecter
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        to="/login?mode=register"
+                        className="rounded text-sm text-slate-600 transition-colors hover:text-naatal-green-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-naatal-green/20"
+                      >
+                        Créer un compte
+                      </Link>
+                    </li>
+                  </>
+                )}
                 <li className="inline-flex items-center gap-1.5 text-sm text-slate-500">
                   <ShieldCheck size={15} className="text-naatal-green" />
                   Accès sécurisé

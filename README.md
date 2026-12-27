@@ -122,13 +122,16 @@ permissions côté backend (voir « Gestion des utilisateurs et des rôles »).
 - `PUT /api/auth/profile` : modification du profil
 - `PUT /api/auth/password` : changement de mot de passe (mot de passe fort requis)
 
-La page d'accueil publique `/` présente le programme, ses trois piliers, ses objectifs
-et ses fonctionnalités. Un visiteur non connecté y accède librement et peut ouvrir la
-page `/login` pour se connecter ou créer un compte. Un utilisateur déjà connecté qui
-ouvre `/` est redirigé vers son espace : `/tableau-de-bord` pour un administrateur,
-`/interventions` pour les autres rôles. Une fois connecté, le nom et le rôle de
-l'utilisateur apparaissent dans l'en-tête et les boutons d'écriture sont disponibles.
-Les données de l'application ne sont jamais consultables sans session active.
+La page d'accueil `/` est toujours affichée au lancement de l'application, que
+l'utilisateur soit connecté ou non. Elle présente le programme, ses trois piliers, ses
+objectifs et ses fonctionnalités. Un visiteur non connecté peut ouvrir la page `/login`
+pour se connecter ou créer un compte. Un utilisateur déjà connecté y voit le bouton
+**Mon espace**, qui le mène vers `/tableau-de-bord` s'il est administrateur ou vers
+`/interventions` pour les autres rôles. Après connexion, l'utilisateur rejoint
+directement son espace de travail (ou la page qu'il avait demandée). Une fois connecté,
+le nom et le rôle de l'utilisateur apparaissent dans l'en-tête et les boutons d'écriture
+sont disponibles. La déconnexion ramène à la page d'accueil. Les données de
+l'application ne sont jamais consultables sans session active.
 
 ## Gestion des utilisateurs et des rôles
 
@@ -491,7 +494,7 @@ Notes :
 La page d'accueil `/` est publique. **Toutes les pages de l'application sont
 protégées** : un visiteur non connecté qui tente d'y accéder est redirigé vers
 `/login` ; après connexion, il retrouve automatiquement la page qu'il avait
-demandée. Les API de données (`dashboard`, `interventions`, `trees`, `waste`,
+demandée, ou son espace de travail par défaut. Les API de données (`dashboard`, `interventions`, `trees`, `waste`,
 `citizens`, `teams`, `reports`) exigent également un jeton JWT valide. Seules
 les informations institutionnelles (`/api/parametres`, `/api/campagne`) restent
 lisibles publiquement pour la page d'accueil et l'écran de connexion.
