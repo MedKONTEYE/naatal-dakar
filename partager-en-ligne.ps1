@@ -20,7 +20,11 @@ $backendDir   = Join-Path $root 'backend'
 $frontendPort = 5173
 $backendPort  = 5000
 $logDir       = Join-Path $root 'logs'
-$tunnelLog    = Join-Path $logDir 'cloudflared.log'
+$runStamp     = Get-Date -Format 'yyyyMMdd-HHmmss'
+# Fichiers de log propres a chaque lancement : evite les verrous et les
+# anciennes URL trycloudflare.com relues par erreur.
+$tunnelLog    = Join-Path $logDir "cloudflared-$runStamp.log"
+$tunnelOut    = Join-Path $logDir "cloudflared-$runStamp.out.log"
 
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 
@@ -90,13 +94,11 @@ if (-not (Get-Command cloudflared -ErrorAction SilentlyContinue)) {
   exit 1
 }
 
-if (Test-Path $tunnelLog) { Remove-Item $tunnelLog -Force }
-
 Write-Host "[..] Ouverture du tunnel Cloudflare..."
 $tunnel = Start-Process -FilePath 'cloudflared' `
   -ArgumentList 'tunnel','--url',"http://127.0.0.1:$frontendPort",'--protocol','http2','--no-autoupdate' `
   -WindowStyle Hidden -PassThru `
-  -RedirectStandardOutput (Join-Path $logDir 'cloudflared.out.log') `
+  -RedirectStandardOutput $tunnelOut `
   -RedirectStandardError  $tunnelLog
 
 $url = $null
@@ -115,7 +117,7 @@ while ((Get-Date) -lt $deadline) {
 }
 
 if (-not $url) {
-  Write-Host "Impossible d'obtenir l'URL du tunnel. Consultez logs\cloudflared.log." -ForegroundColor Red
+  Write-Host "Impossible d'obtenir l'URL du tunnel. Consultez $tunnelLog." -ForegroundColor Red
   if (-not $tunnel.HasExited) { Stop-Process -Id $tunnel.Id -Force -ErrorAction SilentlyContinue }
   exit 1
 }

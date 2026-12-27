@@ -157,9 +157,8 @@ const seedDatabase = async (pool) => {
   inserted = (await seed('partners', () => Promise.all([
     {
       id: 'PART-001',
-      nom: 'Sunu Bus',
-      type: 'transport',
-      adresse: 'Gare routière de Petersen, Dakar'
+      nom: 'BRT',
+      type: 'transport'
     },
     {
       id: 'PART-002',
@@ -188,7 +187,7 @@ const seedDatabase = async (pool) => {
   ].map((partner) => pool.query(
     `INSERT INTO partners (id, nom, type, adresse, actif)
      VALUES (?, ?, ?, ?, 1)`,
-    [partner.id, partner.nom, partner.type, partner.adresse]
+    [partner.id, partner.nom, partner.type, partner.adresse ?? null]
   ))))) || inserted;
 
   inserted = (await seed('eco_challenges', () => {
