@@ -124,7 +124,8 @@ permissions côté backend (voir « Gestion des utilisateurs et des rôles »).
 
 La page d'accueil `/` est toujours affichée au lancement de l'application, que
 l'utilisateur soit connecté ou non. Elle présente le programme, ses trois piliers, ses
-objectifs et ses fonctionnalités. Un visiteur non connecté peut ouvrir la page `/login`
+objectifs, ses fonctionnalités, Green Rewards, les étapes de participation et une FAQ.
+Un visiteur non connecté peut ouvrir la page `/login`
 pour se connecter ou créer un compte. Un utilisateur déjà connecté y voit le bouton
 **Mon espace**, qui le mène vers `/tableau-de-bord` s'il est administrateur ou vers
 `/interventions` pour les autres rôles. Après connexion, l'utilisateur rejoint
@@ -375,7 +376,7 @@ npm run test:security
 
 ## Fonctionnalités
 
-- **Page d'accueil publique** - Présentation du programme, des trois piliers, des objectifs, des fonctionnalités et de Green Rewards, avec accès à la connexion et à la création de compte
+- **Page d'accueil publique** - Présentation du programme, des objectifs, des trois piliers, de la plateforme, de Green Rewards, des étapes de participation et d'une FAQ, avec accès à la connexion et à la création de compte
 - **Tableau de bord** (`/tableau-de-bord`) - Vue globale avec KPIs, graphiques et activités récentes
 - **Carte interactive** - Localisation des interventions à Dakar (Leaflet)
 - **Gestion des interventions** - CRUD complet avec filtres et validation

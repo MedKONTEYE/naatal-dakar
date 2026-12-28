@@ -21,6 +21,7 @@ export default {
       fontFamily: {
         'inter': ['Inter', 'sans-serif'],
         'display': ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+        'serif': ['"Fraunces"', 'Georgia', 'Cambria', 'serif'],
       },
       boxShadow: {
         soft: '0 1px 2px rgba(11, 59, 46, 0.04), 0 8px 24px -12px rgba(11, 59, 46, 0.14)',
