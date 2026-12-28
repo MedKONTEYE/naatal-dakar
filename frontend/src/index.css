@@ -207,22 +207,251 @@ button, a, input, select, textarea {
   transform: translateY(0);
 }
 
-@keyframes home-ping {
+/* Carte interactive Leaflet de la page d'accueil */
+.home-map.leaflet-container {
+  background: #d9ebe3;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  outline: none;
+}
+
+.home-map .leaflet-tile-pane {
+  filter: saturate(0.82) contrast(0.99) brightness(1.03) hue-rotate(-6deg);
+}
+
+/* Les tuiles sont légèrement agrandies pour masquer les jointures
+   d'arrondi lorsque la carte est affichée à un niveau de zoom fractionnaire. */
+.home-map .leaflet-tile {
+  scale: 1.02;
+}
+
+.home-map-marker {
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.home-map-pin {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.home-map-pin__halo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: var(--pin-color, #0e8a5f);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.8);
+  animation: home-pin-pulse 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes home-pin-pulse {
   0% {
-    transform: scale(0.7);
-    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0.32;
   }
   70%,
   100% {
-    transform: scale(3.4);
+    transform: translate(-50%, -50%) scale(2.6);
     opacity: 0;
   }
 }
 
-.home-map-ping {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: home-ping 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+.home-map-pin__body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid #ffffff;
+  border-radius: 9999px;
+  background: var(--pin-color, #0e8a5f);
+  color: #ffffff;
+  box-shadow:
+    0 8px 18px -6px rgba(8, 28, 22, 0.55),
+    0 2px 5px rgba(8, 28, 22, 0.25);
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.home-map-pin:hover .home-map-pin__body,
+.home-map-pin.is-active .home-map-pin__body {
+  transform: translate(-50%, -50%) scale(1.14);
+  box-shadow:
+    0 10px 22px -6px rgba(8, 28, 22, 0.6),
+    0 0 0 4px rgba(255, 255, 255, 0.55);
+}
+
+.home-map-pin.is-active .home-map-pin__halo {
+  animation: none;
+  opacity: 0;
+}
+
+.home-map-marker:focus-visible .home-map-pin__body {
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 0 6px var(--pin-color, #0e8a5f);
+}
+
+.home-map-pin__label {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #0b3b2e;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  box-shadow:
+    0 6px 14px -8px rgba(8, 28, 22, 0.5),
+    0 0 0 1px rgba(8, 28, 22, 0.06);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+  user-select: none;
+}
+
+.home-map-pin__label--bottom {
+  top: 18px;
+  transform: translateX(-50%);
+}
+
+.home-map-pin__label--top {
+  bottom: 18px;
+  transform: translateX(-50%);
+}
+
+.home-map-pin__label--left,
+.home-map-pin__label--right {
+  top: 0;
+  transform: translateY(-50%);
+}
+
+.home-map-pin__label--left {
+  right: 18px;
+  left: auto;
+}
+
+.home-map-pin__label--right {
+  left: 18px;
+}
+
+.home-map-pin:hover .home-map-pin__label,
+.home-map-pin.is-active .home-map-pin__label,
+.home-map-marker:focus-visible .home-map-pin__label {
+  opacity: 1;
+}
+
+/* `clip` empêche le navigateur de faire défiler la section pour révéler un
+   élément focalisé (la carte) à cause des halos décoratifs qui débordent. */
+.home-hero {
+  overflow: hidden;
+  overflow: clip;
+}
+
+.home-map-stage {
+  container-type: inline-size;
+}
+
+@container (min-width: 460px) {
+  .home-map-pin.is-preview .home-map-pin__label {
+    opacity: 1;
+  }
+}
+
+@container (max-width: 459px) {
+  .home-map-pin__label {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .home-map-filters {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+  }
+}
+
+.home-map .home-map-popup .leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #10231b;
+  box-shadow:
+    0 26px 60px -24px rgba(8, 28, 22, 0.5),
+    0 0 0 1px rgba(8, 28, 22, 0.06);
+}
+
+.home-map .home-map-popup .leaflet-popup-content {
+  width: 252px !important;
+  max-width: calc(100cqw - 32px);
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.home-map .home-map-popup .leaflet-popup-content p {
+  margin: 0;
+}
+
+.home-map .home-map-popup .leaflet-popup-tip-container {
+  filter: drop-shadow(0 4px 6px rgba(8, 28, 22, 0.12));
+}
+
+.home-map .home-map-popup .leaflet-popup-tip {
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.home-map .home-map-popup a.leaflet-popup-close-button {
+  top: 8px;
+  right: 8px;
+  display: flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 9999px;
+  color: #64748b;
+  font: 18px/1 Arial, sans-serif;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.home-map .home-map-popup a.leaflet-popup-close-button:hover {
+  background: #f1f5f3;
+  color: #0b3b2e;
+}
+
+.home-map .home-map-popup a.leaflet-popup-close-button:focus-visible {
+  outline: 2px solid #0e8a5f;
+  outline-offset: 1px;
+}
+
+.home-map .home-map-popup .home-map-popup__body {
+  padding: 14px 16px 15px;
+}
+
+.home-map .home-map-popup .home-map-popup__body a:not(.leaflet-popup-close-button) {
+  color: #0b3b2e;
 }
 
 @keyframes home-rise {

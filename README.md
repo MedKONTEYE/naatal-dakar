@@ -376,7 +376,7 @@ npm run test:security
 
 ## Fonctionnalités
 
-- **Page d'accueil publique** - Présentation du programme, des objectifs, des trois piliers, de la plateforme, de Green Rewards, des étapes de participation et d'une FAQ, avec accès à la connexion et à la création de compte
+- **Page d'accueil publique** - Présentation du programme, des objectifs, des trois piliers, de la plateforme, de Green Rewards, des étapes de participation et d'une FAQ, avec accès à la connexion et à la création de compte ; le hero intègre une carte Leaflet/OpenStreetMap de Dakar (points d'aperçu illustratifs pour les visiteurs, interventions géolocalisées filtrées par pilier pour les utilisateurs connectés)
 - **Tableau de bord** (`/tableau-de-bord`) - Vue globale avec KPIs, graphiques et activités récentes
 - **Carte interactive** - Localisation des interventions à Dakar (Leaflet)
 - **Gestion des interventions** - CRUD complet avec filtres et validation
